@@ -1,100 +1,140 @@
 /* ==========================================================================
-   GM Control Panel — VB-era FFE Host Window
+   GM Control Panel — FF6 Dark Blue Menu Theme
+   Uses original FF.EXE extracted resources
    ========================================================================== */
 
-/* Panel container — docked below people panel */
+/* Panel container */
 .gm-panel {
   display: none;
   flex-direction: column;
-  background: var(--win98-bg);
-  border: 2px solid;
-  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
-    var(--win98-white);
-  box-shadow: 1px 1px 0 var(--win98-black);
+  background: #0a0a2e;
+  border: 3px solid;
+  border-color: #6a6aaa #1a1a4a #1a1a4a #6a6aaa;
+  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
   position: absolute;
   right: 4px;
   bottom: 32px;
-  width: 280px;
-  max-height: 440px;
+  width: 340px;
+  max-height: 520px;
   z-index: 500;
+  font-family: 'MS Sans Serif', 'Arial', sans-serif;
+  color: #e8e0c8;
+  image-rendering: pixelated;
 }
 
 .gm-panel.active {
   display: flex;
 }
 
-/* Titlebar */
+/* Titlebar — dark gradient with FF logo */
 .gm-panel-titlebar {
-  background: linear-gradient(90deg, #800000, #cc4444);
-  color: var(--win98-title-text);
-  padding: 2px 3px;
+  background: linear-gradient(180deg, #2a2a6a 0%, #0a0a3a 100%);
+  border-bottom: 2px solid #4a4a8a;
+  padding: 3px 4px;
   display: flex;
   align-items: center;
-  font-weight: bold;
-  font-size: 11px;
-  height: 20px;
+  gap: 4px;
+  height: 24px;
   cursor: default;
   flex-shrink: 0;
+}
+
+.gm-panel-titlebar-icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
 }
 
 .gm-panel-titlebar-text {
   flex: 1;
   overflow: hidden;
   white-space: nowrap;
+  font-weight: bold;
+  font-size: 11px;
+  color: #ffd700;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+  letter-spacing: 0.5px;
 }
 
 .gm-panel-close {
   width: 16px;
   height: 14px;
-  background: var(--win98-button-face);
+  background: #2a2a5a;
   border: 1px solid;
-  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
-    var(--win98-white);
+  border-color: #6a6aaa #1a1a4a #1a1a4a #6a6aaa;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   font-size: 8px;
   font-weight: bold;
+  color: #e8e0c8;
   padding: 0;
 }
 
-/* Tabs */
+.gm-panel-close:hover {
+  background: #4a4a7a;
+}
+
+/* Tabs — FF6 style */
 .gm-tabs {
   display: flex;
-  padding: 4px 4px 0;
+  padding: 2px 4px 0;
   gap: 1px;
   flex-shrink: 0;
+  background: #0e0e32;
 }
 
 .gm-tab {
-  background: var(--win98-bg);
-  border: 1px solid var(--win98-dark);
+  background: #1a1a4a;
+  border: 1px solid #3a3a7a;
   border-bottom: none;
-  padding: 2px 8px;
+  padding: 3px 10px;
   cursor: pointer;
   font-size: 10px;
+  color: #a0a0c0;
   position: relative;
   top: 1px;
 }
 
+.gm-tab:hover {
+  color: #e8e0c8;
+  background: #2a2a5a;
+}
+
 .gm-tab.active {
-  border-bottom: 1px solid var(--win98-bg);
+  background: #0a0a2e;
+  border-bottom: 1px solid #0a0a2e;
+  color: #ffd700;
   top: 0;
-  padding-bottom: 3px;
+  padding-bottom: 4px;
   font-weight: bold;
 }
 
 /* Tab content */
 .gm-tab-content {
-  border-top: 1px solid var(--win98-dark);
+  border-top: 1px solid #3a3a7a;
   padding: 6px;
   overflow-y: auto;
   flex: 1;
+  background: url('/img/ffe/bg_vector.png') center center / cover no-repeat;
+  background-color: #0a0a2e;
+  position: relative;
+}
+
+/* Semi-transparent overlay so controls are readable */
+.gm-tab-content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 46, 0.85);
+  pointer-events: none;
 }
 
 .gm-tab-pane {
   display: none;
+  position: relative;
+  z-index: 1;
 }
 
 .gm-tab-pane.active {
@@ -114,6 +154,7 @@
   min-width: 50px;
   text-align: right;
   flex-shrink: 0;
+  color: #c0b890;
 }
 
 .gm-form-row input,
@@ -122,72 +163,118 @@
   min-width: 0;
   height: 20px;
   font-size: 10px;
+  background: #12124a;
+  border: 1px solid #3a3a7a;
+  color: #e8e0c8;
+  padding: 1px 4px;
 }
 
-/* Section headers */
+.gm-form-row input::placeholder {
+  color: #5a5a8a;
+}
+
+.gm-form-row select option {
+  background: #12124a;
+  color: #e8e0c8;
+}
+
+/* Section headers — FF6 gold */
 .gm-section {
   font-weight: bold;
   font-size: 10px;
   padding: 2px 0;
-  margin-top: 4px;
-  border-bottom: 1px solid var(--win98-dark);
+  margin-top: 6px;
+  border-bottom: 1px solid #4a4a8a;
   margin-bottom: 4px;
-  color: #800000;
+  color: #ffd700;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
 }
 
 .gm-section:first-child {
   margin-top: 0;
 }
 
-/* Buttons row */
+/* Buttons — FF6 style */
 .gm-btn-row {
   display: flex;
   gap: 4px;
   margin-top: 4px;
 }
 
-.gm-btn-row .win98-button {
+.gm-btn-row .win98-button,
+.gm-panel .win98-button {
   flex: 1;
   font-size: 10px;
-  min-height: 20px;
-  padding: 1px 4px;
+  min-height: 22px;
+  padding: 2px 6px;
+  background: linear-gradient(180deg, #3a3a7a 0%, #1a1a4a 100%);
+  border: 1px solid;
+  border-color: #6a6aaa #0a0a2a #0a0a2a #6a6aaa;
+  color: #e8e0c8;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.gm-panel .win98-button:hover {
+  background: linear-gradient(180deg, #5a5a9a 0%, #2a2a6a 100%);
+  color: #ffd700;
+}
+
+.gm-panel .win98-button:active {
+  background: #0a0a3a;
+  border-color: #0a0a2a #6a6aaa #6a6aaa #0a0a2a;
 }
 
 /* Roster list */
 .gm-roster {
-  max-height: 120px;
+  max-height: 140px;
   overflow-y: auto;
   font-size: 10px;
+  background: rgba(10, 10, 40, 0.6);
+  border: 1px solid #3a3a7a;
 }
 
 .gm-roster-item {
-  padding: 2px 4px;
+  padding: 3px 4px;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  border-bottom: 1px solid rgba(58, 58, 122, 0.3);
+}
+
+.gm-roster-item:last-child {
+  border-bottom: none;
 }
 
 .gm-roster-item:hover {
-  background: var(--win98-highlight);
-  color: var(--win98-highlight-text);
+  background: rgba(58, 58, 122, 0.5);
 }
 
 .gm-roster-item.selected {
-  background: var(--win98-highlight);
-  color: var(--win98-highlight-text);
+  background: rgba(80, 80, 160, 0.6);
+  color: #ffd700;
 }
 
 .gm-roster-item.dead {
-  color: #999;
+  color: #666;
   text-decoration: line-through;
 }
 
-/* HP/MP bars */
+/* Character portrait in roster */
+.gm-char-portrait {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+  border: 1px solid #3a3a7a;
+}
+
+/* HP/MP bars — FF6 style */
 .gm-hp-bar, .gm-mp-bar {
   height: 8px;
-  border: 1px solid var(--win98-dark);
-  background: #333;
+  border: 1px solid #3a3a7a;
+  background: #0a0a2a;
   flex: 1;
   position: relative;
 }
@@ -207,14 +294,14 @@
 .gm-hp-bar-fill.mid { background: #cccc33; }
 .gm-hp-bar-fill.low { background: #cc3333; }
 
-/* Status bar at bottom */
+/* Status bar */
 .gm-statusbar {
-  background: var(--win98-bg);
-  border-top: 1px solid var(--win98-dark);
+  background: #0e0e32;
+  border-top: 1px solid #3a3a7a;
   padding: 2px 4px;
   font-size: 9px;
   flex-shrink: 0;
-  color: #444;
+  color: #6a6a9a;
 }
 
 /* Password display */
@@ -223,13 +310,14 @@
   font-size: 9px;
   word-break: break-all;
   padding: 4px;
-  background: var(--win98-field-bg);
-  border: 1px solid var(--win98-dark);
+  background: #12124a;
+  border: 1px solid #3a3a7a;
   margin-top: 4px;
   max-height: 60px;
   overflow-y: auto;
   user-select: text;
   cursor: text;
+  color: #33cc33;
 }
 
 /* Shop category tabs */
@@ -241,53 +329,123 @@
 
 .gm-shop-cat {
   font-size: 9px;
-  padding: 1px 6px;
+  padding: 2px 8px;
   cursor: pointer;
-  background: var(--win98-bg);
-  border: 1px solid var(--win98-dark);
+  background: #1a1a4a;
+  border: 1px solid #3a3a7a;
+  color: #a0a0c0;
+}
+
+.gm-shop-cat:hover {
+  color: #e8e0c8;
 }
 
 .gm-shop-cat.active {
   font-weight: bold;
-  background: var(--win98-field-bg);
+  background: #2a2a5a;
+  color: #ffd700;
 }
 
 /* Shop item list */
 .gm-shop-list {
-  max-height: 100px;
+  max-height: 120px;
   overflow-y: auto;
   font-size: 10px;
+  background: rgba(10, 10, 40, 0.6);
+  border: 1px solid #3a3a7a;
 }
 
 .gm-shop-item {
-  padding: 1px 4px;
+  padding: 2px 4px;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
+  border-bottom: 1px solid rgba(58, 58, 122, 0.2);
 }
 
 .gm-shop-item:hover {
-  background: var(--win98-highlight);
-  color: var(--win98-highlight-text);
+  background: rgba(58, 58, 122, 0.5);
 }
 
 .gm-shop-item.selected {
-  background: var(--win98-highlight);
-  color: var(--win98-highlight-text);
+  background: rgba(80, 80, 160, 0.6);
+  color: #ffd700;
 }
 
 .gm-shop-price {
-  color: #888;
+  color: #33cc33;
   font-size: 9px;
 }
 
-/* Toolbar button for FFE */
+/* Toolbar button for FFE — uses app icon */
 .aol-toolbar-btn.ffe-btn {
   color: #ffcc00;
   font-weight: bold;
 }
 
+.aol-toolbar-btn.ffe-btn .aol-toolbar-btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aol-toolbar-btn.ffe-btn .aol-toolbar-btn-icon img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+}
+
 .aol-toolbar-btn.ffe-btn.active {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(0, 0, 0, 0.3);
+  background: rgba(255, 215, 0, 0.15);
+  border-color: rgba(255, 215, 0, 0.3);
+}
+
+/* Scrollbar styling for dark theme */
+.gm-panel *::-webkit-scrollbar {
+  width: 10px;
+}
+
+.gm-panel *::-webkit-scrollbar-track {
+  background: #0a0a2a;
+}
+
+.gm-panel *::-webkit-scrollbar-thumb {
+  background: #3a3a7a;
+  border: 1px solid #1a1a4a;
+}
+
+.gm-panel *::-webkit-scrollbar-thumb:hover {
+  background: #4a4a8a;
+}
+
+/* Listbox override for dark theme */
+.gm-panel .win98-listbox {
+  background: rgba(10, 10, 40, 0.6);
+  border: 1px solid #3a3a7a;
+}
+
+.gm-panel .win98-listbox-item {
+  color: #e8e0c8;
+}
+
+.gm-panel .win98-listbox-item:hover {
+  background: rgba(58, 58, 122, 0.5);
+}
+
+/* Select dropdown override */
+.gm-panel .win98-select {
+  background: #12124a;
+  border: 1px solid #3a3a7a;
+  color: #e8e0c8;
+}
+
+/* Input override */
+.gm-panel .win98-input {
+  background: #12124a;
+  border: 1px solid #3a3a7a;
+  color: #e8e0c8;
+}
+
+.gm-panel .win98-input::placeholder {
+  color: #5a5a8a;
 }

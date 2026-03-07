@@ -73,6 +73,12 @@
     'shadow', 'cyan', 'gau', 'mog', 'strago', 'relm'
   ];
 
+  // Character portrait path lookup
+  const PORTRAITS = {};
+  CHARACTER_LIST.forEach(function(c) {
+    PORTRAITS[c] = '/img/ffe/char_' + c + '.png';
+  });
+
   // DOM refs
   const panel = document.getElementById('gm-panel');
   const ffeBtn = document.getElementById('toolbar-ffe');
@@ -92,6 +98,8 @@
   const saveName = document.getElementById('gm-save-name');
   const btnSave = document.getElementById('gm-btn-save');
   const passwordDisplay = document.getElementById('gm-password-display');
+  const btnRemove = document.getElementById('gm-btn-remove');
+  const btnClear = document.getElementById('gm-btn-clear');
   const btnStart = document.getElementById('gm-btn-start');
   const btnEnd = document.getElementById('gm-btn-end');
 
@@ -170,8 +178,28 @@
     sendCmd('//battle save ' + name);
   }
 
-  function doStart() { sendCmd('//battle start'); }
+  function doStart() {
+    if (!confirm('Do you wish to enter battle?')) return;
+    sendCmd('//battle start');
+  }
   function doEnd() { sendCmd('//battle end'); }
+
+  function doRemove() {
+    const name = saveName.value.trim();
+    if (!name) { setStatus('Enter name to remove'); return; }
+    sendCmd('//battle remove ' + name);
+    setStatus('Character Removed: ' + name);
+  }
+
+  function doClear() {
+    if (!confirm('This will clear all current players from memory. Continue?')) return;
+    sendCmd('//battle clear');
+    roster = [];
+    renderStatusRoster();
+    renderTeamRoster();
+    updateShopCharSelect();
+    setStatus('Characters cleared');
+  }
 
   // -----------------------------------------------------------------------
   // Teams tab
@@ -268,32 +296,34 @@
   function renderStatusRoster() {
     statusRoster.innerHTML = '';
     if (roster.length === 0) {
-      statusRoster.innerHTML = '<div style="padding:4px;font-size:10px;color:#888">No battle active. Click Start to begin.</div>';
+      statusRoster.innerHTML = '<div style="padding:4px;font-size:10px;color:#6a6a9a">No battle active. Click Start to begin.</div>';
       return;
     }
     for (const c of roster) {
       const hpPct = c.maxHp > 0 ? (c.hp / c.maxHp * 100) : 0;
       const mpPct = c.maxMp > 0 ? (c.mp / c.maxMp * 100) : 0;
       const hpClass = hpPct > 50 ? '' : (hpPct > 25 ? ' mid' : ' low');
+      const portrait = PORTRAITS[c.type] || '';
 
       const div = document.createElement('div');
       div.className = 'gm-roster-item' + (c.dead ? ' dead' : '');
       div.innerHTML =
+        (portrait ? '<img class="gm-char-portrait" src="' + portrait + '" alt="' + c.type + '" />' : '') +
         '<div style="flex:1;min-width:0">' +
           '<div style="font-size:10px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
-            c.name + ' <span style="font-weight:normal;color:#666">Lv' + c.level + ' ' + c.type + '</span>' +
+            c.name + ' <span style="font-weight:normal;color:#8a8ab0">Lv' + c.level + ' ' + c.type + '</span>' +
           '</div>' +
           '<div style="display:flex;gap:2px;align-items:center;margin-top:1px">' +
-            '<span style="font-size:8px;width:16px">HP</span>' +
+            '<span style="font-size:8px;width:16px;color:#33cc33">HP</span>' +
             '<div class="gm-hp-bar"><div class="gm-hp-bar-fill' + hpClass + '" style="width:' + hpPct + '%"></div></div>' +
             '<span style="font-size:8px;width:36px;text-align:right">' + c.hp + '/' + c.maxHp + '</span>' +
           '</div>' +
           '<div style="display:flex;gap:2px;align-items:center;margin-top:1px">' +
-            '<span style="font-size:8px;width:16px">MP</span>' +
+            '<span style="font-size:8px;width:16px;color:#3399ff">MP</span>' +
             '<div class="gm-mp-bar"><div class="gm-mp-bar-fill" style="width:' + mpPct + '%"></div></div>' +
             '<span style="font-size:8px;width:36px;text-align:right">' + c.mp + '/' + c.maxMp + '</span>' +
           '</div>' +
-        '</div>';
+        '</div>';;
       statusRoster.appendChild(div);
     }
   }
@@ -304,7 +334,9 @@
       const div = document.createElement('div');
       div.className = 'gm-roster-item win98-listbox-item';
       div.dataset.name = c.name;
-      div.textContent = c.name + ' (' + c.type + ' Lv' + c.level + ')';
+      const portrait = PORTRAITS[c.type] || '';
+      div.innerHTML = (portrait ? '<img class="gm-char-portrait" src="' + portrait + '" alt="" />' : '') +
+        c.name + ' (' + c.type + ' Lv' + c.level + ')';
       div.addEventListener('click', function() { selectRosterChar(c.name); });
       teamRoster.appendChild(div);
     }
@@ -427,6 +459,8 @@
     btnCreate.addEventListener('click', doCreate);
     btnLoad.addEventListener('click', doLoad);
     btnSave.addEventListener('click', doSave);
+    btnRemove.addEventListener('click', doRemove);
+    btnClear.addEventListener('click', doClear);
     btnStart.addEventListener('click', doStart);
     btnEnd.addEventListener('click', doEnd);
 

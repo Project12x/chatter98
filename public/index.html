@@ -142,7 +142,7 @@
         </button>
         <div class="aol-toolbar-separator"></div>
         <button class="aol-toolbar-btn ffe-btn" id="toolbar-ffe" title="FF Extreme Host Panel">
-          <span class="aol-toolbar-btn-icon">&#9876;</span>
+          <span class="aol-toolbar-btn-icon"><img src="/img/ffe/app_icon.png" alt="FF" /></span>
           FFE
         </button>
       </div>
@@ -260,6 +260,7 @@
         <!-- GM Control Panel (floating) -->
         <div id="gm-panel" class="gm-panel">
           <div class="gm-panel-titlebar">
+            <img class="gm-panel-titlebar-icon" src="/img/ffe/app_icon.png" alt="FF" />
             <span class="gm-panel-titlebar-text">Final Fantasy Extreme</span>
             <button class="gm-panel-close" id="gm-panel-close">X</button>
           </div>
@@ -321,6 +322,12 @@
               </div>
               <div id="gm-password-display" class="gm-password-display" style="display:none"></div>
 
+              <div class="gm-section">Character Control</div>
+              <div class="gm-btn-row">
+                <button class="win98-button" id="gm-btn-remove">Remove Char</button>
+                <button class="win98-button" id="gm-btn-clear">Clear All</button>
+              </div>
+
               <div class="gm-section">Battle Control</div>
               <div class="gm-btn-row">
                 <button class="win98-button" id="gm-btn-start">Start Battle</button>
@@ -368,7 +375,7 @@
             <div class="gm-tab-pane" data-tab="status">
               <div class="gm-section">Battle Roster</div>
               <div id="gm-status-roster" class="gm-roster" style="max-height:260px">
-                <div style="padding:4px;font-size:10px;color:#888">No battle active.</div>
+                <div style="padding:4px;font-size:10px;color:#6a6a9a">No battle active.</div>
               </div>
               <div class="gm-btn-row">
                 <button class="win98-button" id="gm-btn-refresh">Refresh</button>
