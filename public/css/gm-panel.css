@@ -35,7 +35,7 @@
   align-items: center;
   gap: 4px;
   height: 24px;
-  cursor: default;
+  cursor: move;
   flex-shrink: 0;
 }
 

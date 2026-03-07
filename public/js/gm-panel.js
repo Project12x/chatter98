@@ -123,6 +123,37 @@
   const gmStatusBar = document.getElementById('gm-statusbar-text');
 
   // -----------------------------------------------------------------------
+  // Drag-by-titlebar utility
+  // -----------------------------------------------------------------------
+  function makeDraggable(windowEl, handleEl) {
+    let isDragging = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+
+    handleEl.addEventListener('mousedown', function(e) {
+      // Don't drag when clicking buttons inside the titlebar
+      if (e.target.closest('button')) return;
+      isDragging = true;
+      dragOffsetX = e.clientX - windowEl.offsetLeft;
+      dragOffsetY = e.clientY - windowEl.offsetTop;
+      e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', function(e) {
+      if (!isDragging) return;
+      windowEl.style.left = (e.clientX - dragOffsetX) + 'px';
+      windowEl.style.top = (e.clientY - dragOffsetY) + 'px';
+      // Clear right/bottom so left/top take effect
+      windowEl.style.right = 'auto';
+      windowEl.style.bottom = 'auto';
+    });
+
+    document.addEventListener('mouseup', function() {
+      isDragging = false;
+    });
+  }
+
+  // -----------------------------------------------------------------------
   // Core: send a battle command
   // -----------------------------------------------------------------------
   function sendCmd(text) {
@@ -671,6 +702,15 @@
     });
 
 
+    // Make the panel and all VB3 dialogs draggable by their titlebars
+    makeDraggable(panel, panel.querySelector('.gm-panel-titlebar'));
+    dialogIds.forEach(function(id) {
+      var dlg = document.getElementById(id);
+      if (dlg) {
+        var titlebar = dlg.querySelector('.gm-vb3-dialog-titlebar');
+        if (titlebar) makeDraggable(dlg, titlebar);
+      }
+    });
 
     // Apply saved mode
     applyMode();
