@@ -128,7 +128,7 @@
   border-bottom: 2px solid;
   border-bottom-color: var(--win98-darker);
   flex-shrink: 0;
-  height: 42px;
+  height: 56px;
 }
 
 .aol-toolbar-btn {
@@ -159,14 +159,13 @@
 
 .aol-toolbar-btn-icon {
   font-size: 16px;
-  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .aol-toolbar-btn-icon img {
-  height: 20px;
+  height: 36px;
   width: auto;
   image-rendering: auto;
 }
