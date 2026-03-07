@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chatter98 - AOL Chat</title>
+    <link rel="icon" type="image/png" href="/img/aol/aol_icon.png" />
     <meta
       name="description"
       content="AOL Chatroom circa 1998 - RP-focused recreation"
@@ -21,7 +22,7 @@
       <div class="aol-signon-box win98-window">
         <div class="aol-signon-header">
           <div class="aol-signon-logo">
-            <span class="aol-triangle"></span>AMERICA ONLINE
+            <img src="/img/aol/aol_logo.png" alt="America Online" class="aol-logo-img" />
           </div>
           <div class="aol-signon-subtitle">Version 4.0</div>
         </div>
@@ -49,6 +50,36 @@
         </div>
         <div class="aol-signon-footer">
           &copy; 1998 America Online, Inc. All rights reserved.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- DIAL-UP CONNECTION SCREEN                                           -->
+    <!-- ================================================================== -->
+    <div id="dialup-screen" class="aol-dialup" style="display: none;">
+      <div class="aol-dialup-box win98-window">
+        <div class="win98-titlebar">
+          <span class="win98-titlebar-text">AOL - Connecting</span>
+        </div>
+        <div class="aol-dialup-body">
+          <img src="/img/aol/aol_logo.png" alt="AOL" class="aol-dialup-logo" />
+          <div class="aol-dialup-frames">
+            <div class="aol-dialup-frame" id="dialup-frame-1">
+              <img src="/img/aol/dialup_pic1.png" alt="" />
+            </div>
+            <div class="aol-dialup-frame" id="dialup-frame-2">
+              <img src="/img/aol/dialup_pic2.png" alt="" />
+            </div>
+            <div class="aol-dialup-frame" id="dialup-frame-3">
+              <img src="/img/aol/dialup_pic3.png" alt="" />
+            </div>
+          </div>
+          <div class="aol-dialup-status" id="dialup-status">Dialing...</div>
+          <div class="aol-dialup-progress">
+            <div class="aol-dialup-progress-bar" id="dialup-progress-bar"></div>
+          </div>
+          <button class="win98-button aol-dialup-cancel" id="dialup-cancel">Cancel</button>
         </div>
       </div>
     </div>

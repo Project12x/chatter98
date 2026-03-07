@@ -87,23 +87,78 @@
     signonBtn.textContent = 'Connecting...';
     signonError.textContent = '';
 
-    // Track sign-on and modem completion for sequencing
+    // Show dial-up connection screen
+    const dialupScreen = document.getElementById('dialup-screen');
+    const dialupStatus = document.getElementById('dialup-status');
+    const dialupProgress = document.getElementById('dialup-progress-bar');
+    const frames = [
+      document.getElementById('dialup-frame-1'),
+      document.getElementById('dialup-frame-2'),
+      document.getElementById('dialup-frame-3')
+    ];
+
+    signonScreen.style.display = 'none';
+    dialupScreen.style.display = 'flex';
+
+    // Animate frames sequentially
+    let frameIndex = 0;
+    let cancelled = false;
+    const frameInterval = setInterval(function() {
+      frames.forEach(f => f.classList.remove('active'));
+      frames[frameIndex].classList.add('active');
+      frameIndex = (frameIndex + 1) % frames.length;
+    }, 500);
+
+    // Progress bar + status messages
+    const statuses = [
+      { at: 0, text: 'Dialing...', pct: 5 },
+      { at: 500, text: 'Dialing 1-800-AOL-CHAT...', pct: 15 },
+      { at: 1200, text: 'Checking password...', pct: 35 },
+      { at: 2000, text: 'Connecting to America Online...', pct: 55 },
+      { at: 2800, text: 'Loading AOL services...', pct: 75 },
+      { at: 3500, text: 'Welcome!', pct: 100 }
+    ];
+
+    statuses.forEach(function(s) {
+      setTimeout(function() {
+        if (!cancelled) {
+          dialupStatus.textContent = s.text;
+          dialupProgress.style.width = s.pct + '%';
+        }
+      }, s.at);
+    });
+
+    // Track sign-on and modem completion
     let signedOn = false;
     let modemDone = false;
     let signOnResult = null;
 
     function tryFinishSignOn() {
-      if (!signedOn || !modemDone) return;
+      if (!signedOn || !modemDone || cancelled) return;
       if (signOnResult && signOnResult.ok) {
         myScreenName = signOnResult.screenName;
-        signonScreen.style.display = 'none';
+        clearInterval(frameInterval);
+        dialupScreen.style.display = 'none';
         aolApp.classList.add('active');
         AOLSounds.welcome();
         UI.showView('room-browser');
       }
     }
 
-    // Play modem sound
+    // Cancel button
+    const cancelBtn = document.getElementById('dialup-cancel');
+    function onCancel() {
+      cancelled = true;
+      clearInterval(frameInterval);
+      dialupScreen.style.display = 'none';
+      signonScreen.style.display = 'flex';
+      signonBtn.disabled = false;
+      signonBtn.textContent = 'Sign On';
+      cancelBtn.removeEventListener('click', onCancel);
+    }
+    cancelBtn.addEventListener('click', onCancel);
+
+    // Play real modem sound
     AOLSounds.modemConnect(function() {
       modemDone = true;
       tryFinishSignOn();
@@ -115,6 +170,10 @@
         signedOn = true;
         tryFinishSignOn();
       } else {
+        cancelled = true;
+        clearInterval(frameInterval);
+        dialupScreen.style.display = 'none';
+        signonScreen.style.display = 'flex';
         signonError.textContent = result.error;
         signonBtn.disabled = false;
         signonBtn.textContent = 'Sign On';

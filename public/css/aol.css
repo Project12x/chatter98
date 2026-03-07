@@ -29,25 +29,13 @@
 }
 
 .aol-signon-logo {
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 36px;
-  font-weight: bold;
-  color: #ffffff;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-  letter-spacing: -1px;
+  text-align: center;
+  padding: 4px 0;
 }
 
-.aol-signon-logo .aol-triangle {
-  display: inline-block;
-  width: 0;
-  height: 0;
-  border-left: 18px solid transparent;
-  border-right: 18px solid transparent;
-  border-bottom: 30px solid #ffcc00;
-  margin-right: 8px;
-  vertical-align: middle;
-  position: relative;
-  top: -3px;
+.aol-logo-img {
+  height: 80px;
+  width: auto;
 }
 
 .aol-signon-subtitle {
@@ -103,6 +91,94 @@
   border-top: 1px solid var(--win98-dark);
   color: var(--win98-dark);
   font-size: 10px;
+}
+
+/* -- Dial-Up Connection Screen -- */
+.aol-dialup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+  background: linear-gradient(180deg, #000033 0%, #000066 40%, #003399 100%);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+}
+
+.aol-dialup-box {
+  width: 440px;
+  background: #e8e0d4;
+}
+
+.aol-dialup-body {
+  padding: 16px 24px 20px;
+  text-align: center;
+}
+
+.aol-dialup-logo {
+  height: 60px;
+  width: auto;
+  margin-bottom: 12px;
+}
+
+.aol-dialup-frames {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.aol-dialup-frame {
+  width: 100px;
+  height: 64px;
+  border: 3px solid #333366;
+  background: #c8c0d8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.4;
+  transition: opacity 0.3s, border-color 0.3s;
+}
+
+.aol-dialup-frame.active {
+  opacity: 1;
+  border-color: #000099;
+}
+
+.aol-dialup-frame img {
+  max-width: 90%;
+  max-height: 90%;
+  image-rendering: auto;
+}
+
+.aol-dialup-status {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  color: #333;
+  margin-bottom: 8px;
+  min-height: 16px;
+}
+
+.aol-dialup-progress {
+  width: 100%;
+  height: 16px;
+  border: 2px solid;
+  border-color: var(--win98-darker) var(--win98-white) var(--win98-white) var(--win98-darker);
+  background: var(--win98-bg);
+  margin-bottom: 12px;
+}
+
+.aol-dialup-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #000080;
+  transition: width 0.3s linear;
+}
+
+.aol-dialup-cancel {
+  min-width: 80px;
 }
 
 /* -- Main AOL Window -- */
