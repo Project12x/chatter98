@@ -758,7 +758,7 @@
   width: 100%;
   height: 20px;
   font-size: 11px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.8);
   border: 2px inset #c0c0c0;
   color: #000000;
   padding: 1px 4px;
@@ -771,7 +771,7 @@
   width: 100%;
   height: 20px;
   font-size: 11px;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.8);
   border: 2px inset #c0c0c0;
   color: #000000;
   margin-bottom: 4px;
@@ -781,7 +781,7 @@
 .gm-vb3-dialog .vb3-listbox {
   height: 90px;
   overflow-y: auto;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.75);
   border: 2px inset #c0c0c0;
   font-size: 11px;
   margin-bottom: 4px;
@@ -815,7 +815,7 @@
   height: 23px;
   min-height: 23px;
   padding: 1px 6px;
-  background: #c0c0c0;
+  background: rgba(192, 192, 192, 0.85);
   border: 2px outset #c0c0c0;
   color: #000000;
   cursor: pointer;
@@ -831,7 +831,7 @@
   font-family: 'Courier New', monospace;
   font-size: 10px;
   word-break: break-all;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.8);
   border: 2px inset #c0c0c0;
   padding: 4px;
   max-height: 40px;
