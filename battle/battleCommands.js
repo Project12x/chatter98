@@ -247,9 +247,13 @@ function cmdHelp() {
     '       //battle team (name) (num) | //battle save (name) | //battle end',
     'Info:  //battle status [name] | //battle spells | //battle items | //battle chars',
     'Shop:  //battle buy (name) item (itemname) | //battle buy (name) weapon (weaponname)',
-    'Fight: /att-(target) | /cast-(target)-(spell) | /item-(target)-(item)',
-    '       /morph | /steal-(target) | /tools-(target)-(tool)',
-    '       /blitz-(target)-(blitz) | /runic | /slot-(target)',
+    'Fight: /att-(target) | /cast-(target)-(spell) | /item-(target)-(item) | /defend',
+    'Terra: /morph  |  Locke: /steal-(target)',
+    'Edgar: /tools-(target)-(tool)  |  Sabin: /blitz-(target)-(blitz)',
+    'Celes: /runic  |  Setzer: /slot-(target)',
+    'Shadow: /throw-(target)-(item)  |  Cyan: /swordtech-(target)-(tech)',
+    'Gau: /rage-(target)  |  Mog: /dance-(dancename)',
+    'Strago: /lore-(target)-(lorename)  |  Relm: /sketch-(target)',
     'Targets: screenname | foe | friend | all(X) | allfoe | allfriend'
   ]};
 }
@@ -414,9 +418,51 @@ function handleBattleAction(text, user, roomName) {
   }
   else if (cmdText === 'defend') {
     char.acted = true;
-    // Temporary defense boost
     char.defense = Math.floor(char.defense * 1.5);
     lines = [`${char.screenName} assumes a defensive stance.`];
+  }
+  // Phase B abilities
+  else if (cmdText.startsWith('throw-')) {
+    const rest = cmdText.slice(6);
+    const dashIdx = rest.indexOf('-');
+    if (dashIdx === -1) {
+      return { handled: true, messages: ['Usage: /throw-(target)-(itemname)'] };
+    }
+    const target = rest.slice(0, dashIdx);
+    const item = rest.slice(dashIdx + 1);
+    lines = engine.processThrow(battle, char, target, item);
+  }
+  else if (cmdText.startsWith('swordtech-')) {
+    const rest = cmdText.slice(10);
+    const dashIdx = rest.indexOf('-');
+    if (dashIdx === -1) {
+      return { handled: true, messages: ['Usage: /swordtech-(target)-(techname)'] };
+    }
+    const target = rest.slice(0, dashIdx);
+    const tech = rest.slice(dashIdx + 1);
+    lines = engine.processSwordTech(battle, char, target, tech);
+  }
+  else if (cmdText.startsWith('rage-') || cmdText === 'rage') {
+    const target = cmdText.slice(5) || 'foe';
+    lines = engine.processRage(battle, char, target);
+  }
+  else if (cmdText.startsWith('dance-')) {
+    const danceName = cmdText.slice(6);
+    lines = engine.processDance(battle, char, danceName);
+  }
+  else if (cmdText.startsWith('lore-')) {
+    const rest = cmdText.slice(5);
+    const dashIdx = rest.indexOf('-');
+    if (dashIdx === -1) {
+      return { handled: true, messages: ['Usage: /lore-(target)-(lorename)'] };
+    }
+    const target = rest.slice(0, dashIdx);
+    const lore = rest.slice(dashIdx + 1);
+    lines = engine.processLore(battle, char, target, lore);
+  }
+  else if (cmdText.startsWith('sketch-')) {
+    const target = cmdText.slice(7);
+    lines = engine.processSketch(battle, char, target);
   }
   else {
     return { handled: false, messages: [] };

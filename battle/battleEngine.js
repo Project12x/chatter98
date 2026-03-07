@@ -7,7 +7,8 @@
 const crypto = require('crypto');
 const {
   CHARACTER_TYPES, SPELLS, ITEMS, WEAPONS, HELMETS, ARMOR, SHIELDS, RELICS,
-  BLITZES, TOOLS, SLOT_RESULTS, NARRATION, STARTING_EQUIPMENT, STARTING_GOLD,
+  BLITZES, TOOLS, SLOT_RESULTS, SWORDTECHS, DANCES, LORES,
+  NARRATION, STARTING_EQUIPMENT, STARTING_GOLD,
   WEAPON_EQUIP
 } = require('./battleData');
 
@@ -59,6 +60,12 @@ function createCharacter(screenName, typeName) {
     morphCooldown: 0,
     // Runic state (Celes)
     runicActive: false,
+    // Retort state (Cyan)
+    retortActive: false,
+    // Dance state (Mog)
+    danceActive: null,
+    // Rage state (Gau)
+    rageActive: false,
     // Action taken this round
     acted: false
   };
@@ -629,6 +636,59 @@ function applySpellToTarget(attacker, target, spell) {
       lines.push(narrate(spell.narration, { name: attacker.screenName, target: target.screenName }));
       break;
     }
+    case 'gravity': {
+      if (!doesMagicHit(target)) {
+        lines.push(`${spell.name} misses ${target.screenName}.`);
+        break;
+      }
+      const hpLoss = Math.floor(target.hp * (spell.fraction || 0.5));
+      target.hp -= hpLoss;
+      lines.push(narrate(spell.narration, { name: attacker.screenName, target: target.screenName, dmg: hpLoss }));
+      if (target.hp <= 0) {
+        target.hp = 0;
+        target.alive = false;
+        lines.push(narrate(NARRATION.attackDeath, { target: target.screenName }));
+      }
+      break;
+    }
+    case 'instadeath': {
+      if (hasRelic(target, 'statusImmune')) {
+        lines.push(`${target.screenName}'s Ribbon protects them!`);
+        break;
+      }
+      if (!doesMagicHit(target)) {
+        lines.push(`${spell.name} misses ${target.screenName}.`);
+        break;
+      }
+      target.hp = 0;
+      target.alive = false;
+      lines.push(narrate(spell.narration, { name: attacker.screenName, target: target.screenName }));
+      break;
+    }
+    case 'mpdrain': {
+      const drain = Math.min(target.mp, Math.max(1, calcMagicDamage(attacker, spell.power)));
+      target.mp -= drain;
+      attacker.mp = Math.min(attacker.maxMp, attacker.mp + drain);
+      lines.push(narrate(spell.narration, { name: attacker.screenName, target: target.screenName, dmg: drain }));
+      break;
+    }
+    case 'dispel': {
+      target.status = {};
+      lines.push(narrate(spell.narration, { name: attacker.screenName, target: target.screenName }));
+      break;
+    }
+    case 'info': {
+      lines.push(narrate(spell.narration, { name: attacker.screenName, target: target.screenName }));
+      lines.push(`HP: ${target.hp}/${target.maxHp} | MP: ${target.mp}/${target.maxMp} | Def: ${target.defense} | MDef: ${target.mdefense}`);
+      break;
+    }
+    case 'cure': {
+      if (spell.cures) {
+        delete target.status[spell.cures];
+      }
+      lines.push(narrate(spell.narration, { name: attacker.screenName, target: target.screenName }));
+      break;
+    }
   }
   return lines;
 }
@@ -686,6 +746,44 @@ function processItem(battle, attacker, targetExpr, itemName) {
     case 'cureall':
       if (!target.alive) { lines.push(`${target.screenName} is dead.`); break; }
       target.status = {};
+      lines.push(narrate(item.narration, { name: attacker.screenName, target: target.screenName }));
+      break;
+    case 'fullall':
+      if (!target.alive) { lines.push(`${target.screenName} is dead.`); break; }
+      target.hp = target.maxHp;
+      target.mp = target.maxMp;
+      lines.push(narrate(item.narration, { name: attacker.screenName, target: target.screenName }));
+      break;
+    case 'fullmp':
+      if (!target.alive) { lines.push(`${target.screenName} is dead.`); break; }
+      target.mp = target.maxMp;
+      lines.push(narrate(item.narration, { name: attacker.screenName, target: target.screenName }));
+      break;
+    case 'megalixir': {
+      // Heal entire party
+      const allies = battle.getAlive().filter(c => c.team === attacker.team);
+      for (const ally of allies) {
+        ally.hp = ally.maxHp;
+        ally.mp = ally.maxMp;
+      }
+      lines.push(narrate(item.narration, { name: attacker.screenName, target: target.screenName }));
+      break;
+    }
+    case 'throw': {
+      // Throwable items (Shadow's specialty but anyone can use as item)
+      if (!target.alive) { lines.push(`${target.screenName} is dead.`); break; }
+      const throwDmg = Math.max(1, Math.floor(item.power * (attacker.bpower * attacker.level / 64 + 1) * (0.84 + Math.random() * 0.32)));
+      target.hp -= throwDmg;
+      lines.push(narrate(item.narration, { name: attacker.screenName, target: target.screenName, dmg: throwDmg }));
+      if (target.hp <= 0) {
+        target.hp = 0;
+        target.alive = false;
+        lines.push(narrate(NARRATION.attackDeath, { target: target.screenName }));
+      }
+      break;
+    }
+    case 'vanish':
+      attacker.status.vanish = { duration: -1 };
       lines.push(narrate(item.narration, { name: attacker.screenName, target: target.screenName }));
       break;
   }
@@ -948,6 +1046,554 @@ function processSlot(battle, attacker, targetExpr) {
 }
 
 // ---------------------------------------------------------------------------
+// Phase B Abilities: Throw, SwordTech, Rage, Dance, Lore, Sketch
+// ---------------------------------------------------------------------------
+
+function processThrow(battle, attacker, targetExpr, itemName) {
+  if (attacker.typeName !== 'shadow') return ['Only Shadow can Throw.'];
+  if (!attacker.alive) return [narrate(NARRATION.alreadyDead, { target: attacker.screenName })];
+  if (attacker.status.sleep) return [`${attacker.screenName} is sleeping and cannot act.`];
+
+  const itemKey = itemName.toLowerCase().replace(/[\s-]/g, '');
+  const item = ITEMS[itemKey];
+  if (!item) return [`Unknown item: ${itemName}.`];
+  if (item.type !== 'throw') return [`${item.name} is not throwable.`];
+
+  const invIdx = attacker.items.findIndex(i => i === itemKey);
+  if (invIdx === -1) return [`${attacker.screenName} doesn't have a ${item.name}.`];
+
+  const resolved = resolveTarget(battle, attacker, targetExpr);
+  if (resolved.error) return [resolved.error];
+  const target = resolved.targets[0];
+  if (!target || !target.alive) return ['No valid target.'];
+
+  // Consume item
+  attacker.items.splice(invIdx, 1);
+
+  // Throw damage: higher than normal item usage since Shadow specializes
+  const throwMult = 1.5; // Shadow's throw bonus
+  const throwDmg = Math.max(1, Math.floor(
+    item.power * throwMult * (attacker.bpower * attacker.level / 64 + 1) * (0.84 + Math.random() * 0.32)
+  ));
+
+  target.hp -= throwDmg;
+  const lines = [narrate(NARRATION.throwHit, {
+    name: attacker.screenName, target: target.screenName, item: item.name, dmg: throwDmg
+  })];
+
+  if (target.hp <= 0) {
+    target.hp = 0;
+    target.alive = false;
+    lines.push(narrate(NARRATION.attackDeath, { target: target.screenName }));
+  }
+
+  attacker.acted = true;
+  return lines;
+}
+
+function processSwordTech(battle, attacker, targetExpr, techName) {
+  if (attacker.typeName !== 'cyan') return ['Only Cyan can use Sword Techniques.'];
+  if (!attacker.alive) return [narrate(NARRATION.alreadyDead, { target: attacker.screenName })];
+  if (attacker.status.sleep) return [`${attacker.screenName} is sleeping and cannot act.`];
+
+  // Check katana
+  const weapon = attacker.equipment.weapon ? WEAPONS[attacker.equipment.weapon] : null;
+  if (!weapon || weapon.type !== 'katana') {
+    return [narrate(NARRATION.noKatana, { name: attacker.screenName })];
+  }
+
+  const techKey = techName.toLowerCase().replace(/[\s-]/g, '');
+  const tech = SWORDTECHS[techKey];
+  if (!tech) return [`Unknown sword technique: ${techName}. Available: ${Object.values(SWORDTECHS).map(t => t.name).join(', ')}`];
+  if (tech.level > attacker.level) return [`${attacker.screenName} hasn't learned ${tech.name} yet (requires level ${tech.level}).`];
+
+  const lines = [];
+  attacker.acted = true;
+  const wp = weapon.bpower;
+
+  switch (tech.type) {
+    case 'physical': {
+      if (tech.target === 'single') {
+        const resolved = resolveTarget(battle, attacker, targetExpr);
+        if (resolved.error) return [resolved.error];
+        const target = resolved.targets[0];
+        if (!target || !target.alive) return ['No valid target.'];
+        const dmg = Math.floor(calcPhysicalDamage(attacker, target, wp) * tech.power);
+        target.hp -= dmg;
+        lines.push(narrate(NARRATION.dispatchHit, { name: attacker.screenName, target: target.screenName, dmg }));
+        if (target.hp <= 0) { target.hp = 0; target.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: target.screenName })); }
+      } else if (tech.target === 'team') {
+        const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+        if (enemies.length === 0) return [narrate(NARRATION.noTarget, { name: attacker.screenName })];
+        const teamNum = enemies[0].team;
+        for (const t of enemies) {
+          const dmg = Math.floor(calcPhysicalDamage(attacker, t, wp) * tech.power);
+          t.hp -= dmg;
+          if (t.hp <= 0) { t.hp = 0; t.alive = false; }
+        }
+        lines.push(narrate(NARRATION.slashHit, { name: attacker.screenName, team: teamNum, dmg: '?' }));
+      } else if (tech.target === 'random4') {
+        const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+        if (enemies.length === 0) return [narrate(NARRATION.noTarget, { name: attacker.screenName })];
+        const hitCount = tech.hits || 4;
+        lines.push(narrate(techKey === 'quadraslam' ? NARRATION.quadraSlamHit : NARRATION.quadraSliceHit, { name: attacker.screenName }));
+        for (let i = 0; i < hitCount; i++) {
+          const aliveEnemies = enemies.filter(e => e.alive);
+          if (aliveEnemies.length === 0) break;
+          const t = aliveEnemies[crypto.randomInt(aliveEnemies.length)];
+          const dmg = Math.floor(calcPhysicalDamage(attacker, t, wp) * tech.power);
+          t.hp -= dmg;
+          lines.push(`  Hit ${i + 1}: ${t.screenName} takes ${dmg} damage.`);
+          if (t.hp <= 0) { t.hp = 0; t.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: t.screenName })); }
+        }
+      }
+      break;
+    }
+    case 'counter': {
+      // Retort: sets counter stance
+      attacker.retortActive = true;
+      lines.push(narrate(NARRATION.retortReady, { name: attacker.screenName }));
+      break;
+    }
+    case 'drain': {
+      const resolved = resolveTarget(battle, attacker, targetExpr);
+      if (resolved.error) return [resolved.error];
+      const target = resolved.targets[0];
+      if (!target || !target.alive) return ['No valid target.'];
+      const dmg = Math.floor(calcPhysicalDamage(attacker, target, wp) * tech.power);
+      target.hp -= dmg;
+      attacker.hp = Math.min(attacker.maxHp, attacker.hp + dmg);
+      lines.push(narrate(NARRATION.empowererHit, { name: attacker.screenName, target: target.screenName, dmg }));
+      if (target.hp <= 0) { target.hp = 0; target.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: target.screenName })); }
+      break;
+    }
+    case 'status': {
+      const resolved = resolveTarget(battle, attacker, targetExpr);
+      if (resolved.error) return [resolved.error];
+      const target = resolved.targets[0];
+      if (!target || !target.alive) return ['No valid target.'];
+      if (doesMagicHit(target)) {
+        target.status[tech.status] = { duration: 3 };
+        lines.push(narrate(NARRATION.stunnerHit, { name: attacker.screenName, target: target.screenName }));
+      } else {
+        lines.push(`${tech.name} misses ${target.screenName}.`);
+      }
+      break;
+    }
+    case 'instadeath': {
+      const resolved = resolveTarget(battle, attacker, targetExpr);
+      if (resolved.error) return [resolved.error];
+      const target = resolved.targets[0];
+      if (!target || !target.alive) return ['No valid target.'];
+      if (doesMagicHit(target) && !hasRelic(target, 'statusImmune')) {
+        target.hp = 0;
+        target.alive = false;
+        lines.push(narrate(NARRATION.cleaveHit, { name: attacker.screenName, target: target.screenName }));
+      } else {
+        lines.push(narrate(NARRATION.cleaveMiss, { name: attacker.screenName, target: target.screenName }));
+      }
+      break;
+    }
+  }
+
+  return lines;
+}
+
+function processRage(battle, attacker, targetExpr) {
+  if (attacker.typeName !== 'gau') return ['Only Gau can Rage.'];
+  if (!attacker.alive) return [narrate(NARRATION.alreadyDead, { target: attacker.screenName })];
+  if (attacker.status.sleep) return [`${attacker.screenName} is sleeping and cannot act.`];
+
+  const resolved = resolveTarget(battle, attacker, targetExpr);
+  if (resolved.error) return [resolved.error];
+  const target = resolved.targets[0];
+  if (!target || !target.alive) return ['No valid target.'];
+
+  const lines = [narrate(NARRATION.rageStart, { name: attacker.screenName })];
+
+  // Rage: random powerful physical attack with occasional magic
+  const rageType = Math.random();
+  const weapon = attacker.equipment.weapon ? WEAPONS[attacker.equipment.weapon] : null;
+  const wp = weapon ? weapon.bpower : 0;
+
+  if (rageType < 0.6) {
+    // Physical rage (60%)
+    const power = 1.5 + Math.random() * 1.0; // 1.5x - 2.5x
+    const dmg = Math.floor(calcPhysicalDamage(attacker, target, wp) * power);
+    target.hp -= dmg;
+    lines.push(narrate(NARRATION.rageAttack, { name: attacker.screenName, target: target.screenName, dmg }));
+    if (target.hp <= 0) { target.hp = 0; target.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: target.screenName })); }
+  } else if (rageType < 0.85) {
+    // Elemental magic rage (25%)
+    const elements = ['fire', 'ice', 'bolt', 'poison'];
+    const elem = elements[crypto.randomInt(elements.length)];
+    const spellPower = 30 + attacker.level * 2;
+    const rawDmg = calcMagicDamage(attacker, spellPower);
+    const dmg = calcMagicDefense(target, rawDmg);
+    target.hp -= dmg;
+    lines.push(`${attacker.screenName} rages with ${elem} breath dealing ${dmg} damage to ${target.screenName}!`);
+    if (target.hp <= 0) { target.hp = 0; target.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: target.screenName })); }
+  } else {
+    // Self-buff rage (15%)
+    const healed = Math.floor(attacker.maxHp * 0.15);
+    attacker.hp = Math.min(attacker.maxHp, attacker.hp + healed);
+    lines.push(`${attacker.screenName} rages and recovers ${healed} HP!`);
+  }
+
+  attacker.rageActive = true;
+  attacker.acted = true;
+  return lines;
+}
+
+function processDance(battle, attacker, danceName) {
+  if (attacker.typeName !== 'mog') return ['Only Mog can Dance.'];
+  if (!attacker.alive) return [narrate(NARRATION.alreadyDead, { target: attacker.screenName })];
+  if (attacker.status.sleep) return [`${attacker.screenName} is sleeping and cannot act.`];
+
+  const danceKey = danceName.toLowerCase().replace(/[\s-]/g, '');
+  const dance = DANCES[danceKey];
+  if (!dance) return [`Unknown dance: ${danceName}. Available: ${Object.values(DANCES).map(d => d.name).join(', ')}`];
+
+  const lines = [];
+
+  // 50% chance to stumble if switching dances
+  if (attacker.danceActive && attacker.danceActive !== danceKey && Math.random() < 0.5) {
+    lines.push(narrate(NARRATION.danceFail, { name: attacker.screenName }));
+    attacker.acted = true;
+    return lines;
+  }
+
+  attacker.danceActive = danceKey;
+
+  // Pick a random move from the 4 available
+  const move = dance.moves[crypto.randomInt(dance.moves.length)];
+  lines.push(narrate(NARRATION.danceStart, { name: attacker.screenName, dance: dance.name }));
+
+  const weapon = attacker.equipment.weapon ? WEAPONS[attacker.equipment.weapon] : null;
+  const wp = weapon ? weapon.bpower : 0;
+
+  switch (move.type) {
+    case 'magic':
+    case 'physical': {
+      if (move.target === 'team') {
+        const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+        for (const t of enemies) {
+          let dmg;
+          if (move.type === 'magic') {
+            dmg = calcMagicDefense(t, calcMagicDamage(attacker, Math.floor(move.power * 30)));
+          } else {
+            dmg = Math.floor(calcPhysicalDamage(attacker, t, wp) * move.power);
+          }
+          t.hp -= dmg;
+          if (t.hp <= 0) { t.hp = 0; t.alive = false; }
+        }
+        lines.push(`${move.name} hits all enemies!`);
+      } else {
+        const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+        if (enemies.length === 0) { lines.push(narrate(NARRATION.noTarget, { name: attacker.screenName })); break; }
+        const t = enemies[crypto.randomInt(enemies.length)];
+        let dmg;
+        if (move.type === 'magic') {
+          dmg = calcMagicDefense(t, calcMagicDamage(attacker, Math.floor(move.power * 30)));
+        } else {
+          dmg = Math.floor(calcPhysicalDamage(attacker, t, wp) * move.power);
+        }
+        t.hp -= dmg;
+        lines.push(`${move.name} hits ${t.screenName} for ${dmg} damage!`);
+        if (t.hp <= 0) { t.hp = 0; t.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: t.screenName })); }
+      }
+      break;
+    }
+    case 'heal': {
+      const allies = battle.getAlive().filter(c => c.team === attacker.team);
+      const heal = Math.floor(calcHeal(attacker, Math.floor(move.power * 30)));
+      for (const a of allies) {
+        a.hp = Math.min(a.maxHp, a.hp + heal);
+      }
+      lines.push(`${move.name} heals the party for ${heal} HP!`);
+      break;
+    }
+    case 'status': {
+      const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+      if (enemies.length === 0) break;
+      if (move.target === 'team') {
+        for (const t of enemies) {
+          if (doesMagicHit(t)) t.status[move.status] = { duration: 3 };
+        }
+        lines.push(`${move.name} affects all enemies!`);
+      } else {
+        const t = enemies[crypto.randomInt(enemies.length)];
+        if (doesMagicHit(t)) {
+          t.status[move.status] = { duration: 3 };
+          lines.push(`${move.name} affects ${t.screenName}!`);
+        } else {
+          lines.push(`${move.name} misses!`);
+        }
+      }
+      break;
+    }
+    case 'gravity': {
+      const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+      if (enemies.length === 0) break;
+      const t = enemies[crypto.randomInt(enemies.length)];
+      if (doesMagicHit(t)) {
+        const loss = Math.floor(t.hp * (move.fraction || 0.5));
+        t.hp -= loss;
+        lines.push(`${move.name} drains ${loss} HP from ${t.screenName}!`);
+        if (t.hp <= 0) { t.hp = 0; t.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: t.screenName })); }
+      } else {
+        lines.push(`${move.name} misses!`);
+      }
+      break;
+    }
+    case 'instadeath': {
+      const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+      if (enemies.length === 0) break;
+      const t = enemies[crypto.randomInt(enemies.length)];
+      if (doesMagicHit(t) && !hasRelic(t, 'statusImmune')) {
+        t.hp = 0;
+        t.alive = false;
+        lines.push(`${move.name} strikes ${t.screenName} down!`);
+      } else {
+        lines.push(`${move.name} misses!`);
+      }
+      break;
+    }
+  }
+
+  attacker.acted = true;
+  return lines;
+}
+
+function processLore(battle, attacker, targetExpr, loreName) {
+  if (attacker.typeName !== 'strago') return ['Only Strago can use Lore.'];
+  if (!attacker.alive) return [narrate(NARRATION.alreadyDead, { target: attacker.screenName })];
+  if (attacker.status.sleep) return [`${attacker.screenName} is sleeping and cannot act.`];
+  if (attacker.status.mute) return [narrate(NARRATION.silenced, { name: attacker.screenName })];
+
+  const loreKey = loreName.toLowerCase().replace(/[\s-]/g, '');
+  const lore = LORES[loreKey];
+  if (!lore) return [`Unknown lore: ${loreName}. Available: ${Object.values(LORES).map(l => l.name).join(', ')}`];
+  if (lore.level > attacker.level) return [`${attacker.screenName} hasn't learned ${lore.name} yet (requires level ${lore.level}).`];
+
+  const mpCost = hasRelic(attacker, 'oneMpCost') ? 1 :
+                 hasRelic(attacker, 'halfMpCost') ? Math.ceil(lore.mp / 2) : lore.mp;
+  if (attacker.mp < mpCost) return [narrate(NARRATION.noMp, { name: attacker.screenName })];
+
+  attacker.mp -= mpCost;
+  const lines = [];
+  attacker.acted = true;
+
+  switch (lore.type) {
+    case 'damage': {
+      if (lore.target === 'team') {
+        const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+        for (const t of enemies) {
+          const rawDmg = calcMagicDamage(attacker, lore.power);
+          const dmg = calcMagicDefense(t, rawDmg);
+          t.hp -= dmg;
+          if (t.hp <= 0) { t.hp = 0; t.alive = false; }
+        }
+        lines.push(narrate(NARRATION.loreHit, { name: attacker.screenName, lore: lore.name, dmg: '(all)' }));
+      } else {
+        const resolved = resolveTarget(battle, attacker, targetExpr);
+        if (resolved.error) { attacker.mp += mpCost; return [resolved.error]; }
+        const target = resolved.targets[0];
+        if (!target || !target.alive) return ['No valid target.'];
+        const rawDmg = calcMagicDamage(attacker, lore.power);
+        const dmg = calcMagicDefense(target, rawDmg);
+        target.hp -= dmg;
+        lines.push(narrate(NARRATION.loreHit, { name: attacker.screenName, lore: lore.name, dmg }));
+        if (target.hp <= 0) { target.hp = 0; target.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: target.screenName })); }
+      }
+      break;
+    }
+    case 'fixed': {
+      const resolved = resolveTarget(battle, attacker, targetExpr);
+      if (resolved.error) { attacker.mp += mpCost; return [resolved.error]; }
+      const target = resolved.targets[0];
+      if (!target || !target.alive) return ['No valid target.'];
+      target.hp -= lore.fixedDmg;
+      lines.push(narrate(NARRATION.blowfishHit, { name: attacker.screenName, target: target.screenName }));
+      if (target.hp <= 0) { target.hp = 0; target.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: target.screenName })); }
+      break;
+    }
+    case 'buff': {
+      const allies = battle.getAlive().filter(c => c.team === attacker.team);
+      for (const a of allies) {
+        a.status[lore.status] = { duration: -1 };
+      }
+      lines.push(narrate(NARRATION.loreBuff, { name: attacker.screenName, lore: lore.name }));
+      break;
+    }
+    case 'heal': {
+      const allies = battle.getAlive().filter(c => c.team === attacker.team);
+      const heal = Math.floor(attacker.hp * 0.5); // Pearl Wind heals based on caster's current HP
+      for (const a of allies) {
+        a.hp = Math.min(a.maxHp, a.hp + heal);
+      }
+      lines.push(narrate(NARRATION.pearlWindHit, { name: attacker.screenName }));
+      break;
+    }
+    case 'revenge': {
+      const resolved = resolveTarget(battle, attacker, targetExpr);
+      if (resolved.error) { attacker.mp += mpCost; return [resolved.error]; }
+      const target = resolved.targets[0];
+      if (!target || !target.alive) return ['No valid target.'];
+      // Revenge: damage = (maxHP - currentHP)
+      const dmg = Math.max(1, attacker.maxHp - attacker.hp);
+      target.hp -= dmg;
+      lines.push(narrate(NARRATION.revengeHit, { name: attacker.screenName, target: target.screenName, dmg }));
+      if (target.hp <= 0) { target.hp = 0; target.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: target.screenName })); }
+      break;
+    }
+    case 'exploder': {
+      const resolved = resolveTarget(battle, attacker, targetExpr);
+      if (resolved.error) { attacker.mp += mpCost; return [resolved.error]; }
+      const target = resolved.targets[0];
+      if (!target || !target.alive) return ['No valid target.'];
+      // Exploder: sacrifice self, damage = caster's current HP
+      const dmg = attacker.hp;
+      attacker.hp = 0;
+      attacker.alive = false;
+      target.hp -= dmg;
+      lines.push(narrate(NARRATION.exploderHit, { name: attacker.screenName, target: target.screenName, dmg }));
+      if (target.hp <= 0) { target.hp = 0; target.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: target.screenName })); }
+      break;
+    }
+    case 'sacrifice': {
+      const resolved = resolveTarget(battle, attacker, targetExpr);
+      if (resolved.error) { attacker.mp += mpCost; return [resolved.error]; }
+      const target = resolved.targets[0];
+      if (!target || !target.alive) return ['No valid target.'];
+      // Pep Up: fully heal target, caster dies
+      target.hp = target.maxHp;
+      target.mp = target.maxMp;
+      target.status = {};
+      attacker.hp = 0;
+      attacker.alive = false;
+      lines.push(narrate(NARRATION.pepUpHit, { name: attacker.screenName, target: target.screenName }));
+      break;
+    }
+    case 'roulette': {
+      // Random kill - picks any alive char (including allies!)
+      const all = battle.getAlive();
+      if (all.length === 0) break;
+      const victim = all[crypto.randomInt(all.length)];
+      if (hasRelic(victim, 'statusImmune')) {
+        lines.push(`${victim.screenName}'s Ribbon protects them from Roulette!`);
+      } else {
+        victim.hp = 0;
+        victim.alive = false;
+        lines.push(narrate(NARRATION.rouletteHit, { name: attacker.screenName, target: victim.screenName }));
+      }
+      break;
+    }
+    case 'status': {
+      const resolved = resolveTarget(battle, attacker, targetExpr);
+      if (resolved.error) { attacker.mp += mpCost; return [resolved.error]; }
+      const target = resolved.targets[0];
+      if (!target || !target.alive) return ['No valid target.'];
+      if (doesMagicHit(target) && !hasRelic(target, 'statusImmune')) {
+        target.status[lore.status] = { duration: lore.status === 'condemned' ? { count: 5 } : 3 };
+        if (lore.status === 'condemned') {
+          target.status.condemned = { count: 5 };
+          lines.push(narrate(NARRATION.condemnedHit, { name: attacker.screenName, target: target.screenName }));
+        } else {
+          lines.push(`${attacker.screenName} uses ${lore.name} on ${target.screenName}!`);
+        }
+      } else {
+        lines.push(`${lore.name} misses ${target.screenName}.`);
+      }
+      break;
+    }
+    case 'leveled': {
+      // Affects enemies whose level is divisible by the divisor
+      const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+      let affected = 0;
+      for (const t of enemies) {
+        if (t.level % lore.divisor === 0 && !hasRelic(t, 'statusImmune')) {
+          if (lore.status === 'death') {
+            t.hp = 0; t.alive = false;
+          } else if (lore.power > 0) {
+            const rawDmg = calcMagicDamage(attacker, lore.power);
+            const dmg = calcMagicDefense(t, rawDmg);
+            t.hp -= dmg;
+            if (t.hp <= 0) { t.hp = 0; t.alive = false; }
+          } else {
+            t.status[lore.status] = { duration: 3 };
+          }
+          affected++;
+        }
+      }
+      lines.push(`${attacker.screenName} uses ${lore.name}! ${affected} enemies affected.`);
+      break;
+    }
+    case 'multistatus': {
+      // Sour Mouth: inflict multiple statuses
+      const resolved = resolveTarget(battle, attacker, targetExpr);
+      if (resolved.error) { attacker.mp += mpCost; return [resolved.error]; }
+      const target = resolved.targets[0];
+      if (!target || !target.alive) return ['No valid target.'];
+      if (doesMagicHit(target) && !hasRelic(target, 'statusImmune')) {
+        const badStatuses = ['mute', 'imp', 'poison', 'sleep'];
+        for (const s of badStatuses) {
+          target.status[s] = { duration: 3 };
+        }
+        lines.push(`${attacker.screenName} uses ${lore.name} on ${target.screenName}! Multiple afflictions!`);
+      } else {
+        lines.push(`${lore.name} misses ${target.screenName}.`);
+      }
+      break;
+    }
+  }
+
+  return lines;
+}
+
+function processSketch(battle, attacker, targetExpr) {
+  if (attacker.typeName !== 'relm') return ['Only Relm can Sketch.'];
+  if (!attacker.alive) return [narrate(NARRATION.alreadyDead, { target: attacker.screenName })];
+  if (attacker.status.sleep) return [`${attacker.screenName} is sleeping and cannot act.`];
+
+  const resolved = resolveTarget(battle, attacker, targetExpr);
+  if (resolved.error) return [resolved.error];
+  const target = resolved.targets[0];
+  if (!target || !target.alive) return ['No valid target.'];
+
+  // 65% success rate
+  if (Math.random() < 0.35) {
+    attacker.acted = true;
+    return [narrate(NARRATION.sketchFail, { name: attacker.screenName, target: target.screenName })];
+  }
+
+  // Sketch copies a random attack from target
+  const lines = [narrate(NARRATION.sketchSuccess, { name: attacker.screenName, target: target.screenName })];
+  
+  // Determine attack based on target's character type
+  const weapon = target.equipment.weapon ? WEAPONS[target.equipment.weapon] : null;
+  const wp = weapon ? weapon.bpower : 0;
+  
+  // Sketch does physical damage using target's power scaled by Relm's magic
+  const sketchPower = (attacker.mpower + target.bpower) / 2;
+  const dmg = Math.max(1, Math.floor(
+    sketchPower * (attacker.level * attacker.level / 256 + 1) * (0.84 + Math.random() * 0.32)
+  ));
+  
+  // Deal damage to a random enemy
+  const enemies = battle.getAlive().filter(c => c.team !== attacker.team);
+  if (enemies.length > 0) {
+    const victim = enemies[crypto.randomInt(enemies.length)];
+    victim.hp -= dmg;
+    lines.push(`The sketch attacks ${victim.screenName} for ${dmg} damage!`);
+    if (victim.hp <= 0) { victim.hp = 0; victim.alive = false; lines.push(narrate(NARRATION.attackDeath, { target: victim.screenName })); }
+  }
+
+  attacker.acted = true;
+  return lines;
+}
+
+// ---------------------------------------------------------------------------
 // Status command
 // ---------------------------------------------------------------------------
 
@@ -1027,5 +1673,6 @@ module.exports = {
   calcPhysicalDamage, calcMagicDamage, calcMagicDefense, calcHeal,
   processAttack, processCast, processItem,
   processMorph, processSteal, processTools, processBlitz, processRunic, processSlot,
+  processThrow, processSwordTech, processRage, processDance, processLore, processSketch,
   getStatus, checkLevelUp, narrate
 };
