@@ -609,5 +609,6 @@
   // -----------------------------------------------------------------------
 
   UI.init();
+  if (window.initGMPanel) window.initGMPanel(socket);
   screennameInput.focus();
 })();

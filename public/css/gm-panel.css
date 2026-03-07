@@ -1,0 +1,293 @@
+/* ==========================================================================
+   GM Control Panel — VB-era FFE Host Window
+   ========================================================================== */
+
+/* Panel container — docked below people panel */
+.gm-panel {
+  display: none;
+  flex-direction: column;
+  background: var(--win98-bg);
+  border: 2px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+  box-shadow: 1px 1px 0 var(--win98-black);
+  position: absolute;
+  right: 4px;
+  bottom: 32px;
+  width: 280px;
+  max-height: 440px;
+  z-index: 500;
+}
+
+.gm-panel.active {
+  display: flex;
+}
+
+/* Titlebar */
+.gm-panel-titlebar {
+  background: linear-gradient(90deg, #800000, #cc4444);
+  color: var(--win98-title-text);
+  padding: 2px 3px;
+  display: flex;
+  align-items: center;
+  font-weight: bold;
+  font-size: 11px;
+  height: 20px;
+  cursor: default;
+  flex-shrink: 0;
+}
+
+.gm-panel-titlebar-text {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.gm-panel-close {
+  width: 16px;
+  height: 14px;
+  background: var(--win98-button-face);
+  border: 1px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 8px;
+  font-weight: bold;
+  padding: 0;
+}
+
+/* Tabs */
+.gm-tabs {
+  display: flex;
+  padding: 4px 4px 0;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.gm-tab {
+  background: var(--win98-bg);
+  border: 1px solid var(--win98-dark);
+  border-bottom: none;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 10px;
+  position: relative;
+  top: 1px;
+}
+
+.gm-tab.active {
+  border-bottom: 1px solid var(--win98-bg);
+  top: 0;
+  padding-bottom: 3px;
+  font-weight: bold;
+}
+
+/* Tab content */
+.gm-tab-content {
+  border-top: 1px solid var(--win98-dark);
+  padding: 6px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.gm-tab-pane {
+  display: none;
+}
+
+.gm-tab-pane.active {
+  display: block;
+}
+
+/* Form rows */
+.gm-form-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.gm-form-row label {
+  font-size: 10px;
+  min-width: 50px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.gm-form-row input,
+.gm-form-row select {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  font-size: 10px;
+}
+
+/* Section headers */
+.gm-section {
+  font-weight: bold;
+  font-size: 10px;
+  padding: 2px 0;
+  margin-top: 4px;
+  border-bottom: 1px solid var(--win98-dark);
+  margin-bottom: 4px;
+  color: #800000;
+}
+
+.gm-section:first-child {
+  margin-top: 0;
+}
+
+/* Buttons row */
+.gm-btn-row {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.gm-btn-row .win98-button {
+  flex: 1;
+  font-size: 10px;
+  min-height: 20px;
+  padding: 1px 4px;
+}
+
+/* Roster list */
+.gm-roster {
+  max-height: 120px;
+  overflow-y: auto;
+  font-size: 10px;
+}
+
+.gm-roster-item {
+  padding: 2px 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gm-roster-item:hover {
+  background: var(--win98-highlight);
+  color: var(--win98-highlight-text);
+}
+
+.gm-roster-item.selected {
+  background: var(--win98-highlight);
+  color: var(--win98-highlight-text);
+}
+
+.gm-roster-item.dead {
+  color: #999;
+  text-decoration: line-through;
+}
+
+/* HP/MP bars */
+.gm-hp-bar, .gm-mp-bar {
+  height: 8px;
+  border: 1px solid var(--win98-dark);
+  background: #333;
+  flex: 1;
+  position: relative;
+}
+
+.gm-hp-bar-fill {
+  height: 100%;
+  background: #33cc33;
+  transition: width 0.3s;
+}
+
+.gm-mp-bar-fill {
+  height: 100%;
+  background: #3399ff;
+  transition: width 0.3s;
+}
+
+.gm-hp-bar-fill.mid { background: #cccc33; }
+.gm-hp-bar-fill.low { background: #cc3333; }
+
+/* Status bar at bottom */
+.gm-statusbar {
+  background: var(--win98-bg);
+  border-top: 1px solid var(--win98-dark);
+  padding: 2px 4px;
+  font-size: 9px;
+  flex-shrink: 0;
+  color: #444;
+}
+
+/* Password display */
+.gm-password-display {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  word-break: break-all;
+  padding: 4px;
+  background: var(--win98-field-bg);
+  border: 1px solid var(--win98-dark);
+  margin-top: 4px;
+  max-height: 60px;
+  overflow-y: auto;
+  user-select: text;
+  cursor: text;
+}
+
+/* Shop category tabs */
+.gm-shop-cats {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.gm-shop-cat {
+  font-size: 9px;
+  padding: 1px 6px;
+  cursor: pointer;
+  background: var(--win98-bg);
+  border: 1px solid var(--win98-dark);
+}
+
+.gm-shop-cat.active {
+  font-weight: bold;
+  background: var(--win98-field-bg);
+}
+
+/* Shop item list */
+.gm-shop-list {
+  max-height: 100px;
+  overflow-y: auto;
+  font-size: 10px;
+}
+
+.gm-shop-item {
+  padding: 1px 4px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+}
+
+.gm-shop-item:hover {
+  background: var(--win98-highlight);
+  color: var(--win98-highlight-text);
+}
+
+.gm-shop-item.selected {
+  background: var(--win98-highlight);
+  color: var(--win98-highlight-text);
+}
+
+.gm-shop-price {
+  color: #888;
+  font-size: 9px;
+}
+
+/* Toolbar button for FFE */
+.aol-toolbar-btn.ffe-btn {
+  color: #ffcc00;
+  font-weight: bold;
+}
+
+.aol-toolbar-btn.ffe-btn.active {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(0, 0, 0, 0.3);
+}

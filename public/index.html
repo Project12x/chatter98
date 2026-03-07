@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/css/win98.css" />
     <link rel="stylesheet" href="/css/aol.css" />
     <link rel="stylesheet" href="/css/battle.css" />
+    <link rel="stylesheet" href="/css/gm-panel.css" />
   </head>
   <body>
     <!-- ================================================================== -->
@@ -139,6 +140,11 @@
           <span class="aol-toolbar-btn-icon">&#127760;</span>
           Internet
         </button>
+        <div class="aol-toolbar-separator"></div>
+        <button class="aol-toolbar-btn ffe-btn" id="toolbar-ffe" title="FF Extreme Host Panel">
+          <span class="aol-toolbar-btn-icon">&#9876;</span>
+          FFE
+        </button>
       </div>
 
       <!-- Keyword Bar -->
@@ -248,6 +254,129 @@
               <button class="win98-button" id="btn-ignore">Ignore</button>
               <button class="win98-button" id="btn-warn">Warn</button>
             </div>
+          </div>
+        </div>
+
+        <!-- GM Control Panel (floating) -->
+        <div id="gm-panel" class="gm-panel">
+          <div class="gm-panel-titlebar">
+            <span class="gm-panel-titlebar-text">Final Fantasy Extreme</span>
+            <button class="gm-panel-close" id="gm-panel-close">X</button>
+          </div>
+          <div class="gm-tabs">
+            <div class="gm-tab active" data-tab="setup">Setup</div>
+            <div class="gm-tab" data-tab="teams">Teams</div>
+            <div class="gm-tab" data-tab="shop">Shop</div>
+            <div class="gm-tab" data-tab="status">Status</div>
+          </div>
+          <div class="gm-tab-content">
+            <!-- Setup Tab -->
+            <div class="gm-tab-pane active" data-tab="setup">
+              <div class="gm-section">New Character</div>
+              <div class="gm-form-row">
+                <label>Name:</label>
+                <input type="text" id="gm-create-name" class="win98-input" placeholder="Screen name" />
+              </div>
+              <div class="gm-form-row">
+                <label>Type:</label>
+                <select id="gm-create-type" class="win98-select">
+                  <option value="terra">Terra - Magic Warrior</option>
+                  <option value="locke">Locke - Treasure Hunter</option>
+                  <option value="edgar">Edgar - Engineer</option>
+                  <option value="sabin">Sabin - Black Belt</option>
+                  <option value="celes">Celes - Rune Knight</option>
+                  <option value="setzer">Setzer - Gambler</option>
+                  <option value="shadow">Shadow - Ninja</option>
+                  <option value="cyan">Cyan - Knight</option>
+                  <option value="gau">Gau - Beast</option>
+                  <option value="mog">Mog - Dancer</option>
+                  <option value="strago">Strago - Lore Master</option>
+                  <option value="relm">Relm - Artist</option>
+                </select>
+              </div>
+              <div class="gm-btn-row">
+                <button class="win98-button" id="gm-btn-create">New Char</button>
+              </div>
+
+              <div class="gm-section">Load Character</div>
+              <div class="gm-form-row">
+                <label>Name:</label>
+                <input type="text" id="gm-load-name" class="win98-input" placeholder="Screen name" />
+              </div>
+              <div class="gm-form-row">
+                <label>Pass:</label>
+                <input type="text" id="gm-load-password" class="win98-input" placeholder="Password" />
+              </div>
+              <div class="gm-btn-row">
+                <button class="win98-button" id="gm-btn-load">Load Char</button>
+              </div>
+
+              <div class="gm-section">Save Character</div>
+              <div class="gm-form-row">
+                <label>Name:</label>
+                <input type="text" id="gm-save-name" class="win98-input" placeholder="Screen name" />
+              </div>
+              <div class="gm-btn-row">
+                <button class="win98-button" id="gm-btn-save">Save Char</button>
+              </div>
+              <div id="gm-password-display" class="gm-password-display" style="display:none"></div>
+
+              <div class="gm-section">Battle Control</div>
+              <div class="gm-btn-row">
+                <button class="win98-button" id="gm-btn-start">Start Battle</button>
+                <button class="win98-button" id="gm-btn-end">End Battle</button>
+              </div>
+            </div>
+
+            <!-- Teams Tab -->
+            <div class="gm-tab-pane" data-tab="teams">
+              <div class="gm-section">Assign Teams</div>
+              <div id="gm-team-roster" class="win98-listbox gm-roster"></div>
+              <div class="gm-form-row" style="margin-top:4px">
+                <label>Team:</label>
+                <select id="gm-team-number" class="win98-select">
+                  <option value="1">Team 1</option>
+                  <option value="2">Team 2</option>
+                  <option value="3">Team 3</option>
+                  <option value="4">Team 4</option>
+                  <option value="5">Team 5</option>
+                </select>
+                <button class="win98-button" id="gm-btn-assign-team" style="font-size:10px;min-height:20px;padding:1px 6px">Assign</button>
+              </div>
+            </div>
+
+            <!-- Shop Tab -->
+            <div class="gm-tab-pane" data-tab="shop">
+              <div class="gm-section">Buy Equipment</div>
+              <div class="gm-form-row">
+                <label>For:</label>
+                <select id="gm-shop-char" class="win98-select">
+                  <option value="">-- Select --</option>
+                </select>
+              </div>
+              <div class="gm-shop-cats">
+                <div class="gm-shop-cat active" data-cat="item">Items</div>
+                <div class="gm-shop-cat" data-cat="weapon">Weapons</div>
+              </div>
+              <div id="gm-shop-list" class="win98-listbox gm-shop-list"></div>
+              <div class="gm-btn-row">
+                <button class="win98-button" id="gm-btn-buy">Buy</button>
+              </div>
+            </div>
+
+            <!-- Status Tab -->
+            <div class="gm-tab-pane" data-tab="status">
+              <div class="gm-section">Battle Roster</div>
+              <div id="gm-status-roster" class="gm-roster" style="max-height:260px">
+                <div style="padding:4px;font-size:10px;color:#888">No battle active.</div>
+              </div>
+              <div class="gm-btn-row">
+                <button class="win98-button" id="gm-btn-refresh">Refresh</button>
+              </div>
+            </div>
+          </div>
+          <div class="gm-statusbar">
+            <span id="gm-statusbar-text">Ready</span>
           </div>
         </div>
       </div>
@@ -469,6 +598,7 @@
     <script src="/js/ui.js"></script>
     <script src="/js/im.js"></script>
     <script src="/js/battle.js"></script>
+    <script src="/js/gm-panel.js"></script>
     <script src="/js/chat.js"></script>
   </body>
 </html>
