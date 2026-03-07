@@ -449,3 +449,397 @@
 .gm-panel .win98-input::placeholder {
   color: #5a5a8a;
 }
+
+/* ==========================================================================
+   Mode Toggle Button
+   ========================================================================== */
+
+.gm-mode-toggle {
+  font-size: 8px;
+  padding: 1px 4px;
+  cursor: pointer;
+  border: 1px solid;
+  font-family: inherit;
+  margin-right: 2px;
+}
+
+/* Modern mode toggle appearance */
+.gm-panel:not(.classic) .gm-mode-toggle {
+  background: #2a2a5a;
+  border-color: #6a6aaa #1a1a4a #1a1a4a #6a6aaa;
+  color: #a0a0c0;
+}
+.gm-panel:not(.classic) .gm-mode-toggle:hover {
+  color: #ffd700;
+}
+
+/* ==========================================================================
+   Classic VB3 Mode
+   ========================================================================== */
+
+/* When classic is active, override the panel container */
+.gm-panel.classic {
+  background: #c0c0c0;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  color: #000000;
+  width: 440px;
+  max-height: 580px;
+}
+
+/* Classic titlebar — VB3 blue gradient */
+.gm-panel.classic .gm-panel-titlebar {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  border-bottom: 1px solid #808080;
+}
+
+.gm-panel.classic .gm-panel-titlebar-text {
+  color: #ffffff;
+  text-shadow: none;
+}
+
+.gm-panel.classic .gm-panel-close {
+  background: #c0c0c0;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  color: #000000;
+}
+
+.gm-panel.classic .gm-mode-toggle {
+  background: #c0c0c0;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  color: #000080;
+}
+.gm-panel.classic .gm-mode-toggle:hover {
+  background: #d0d0d0;
+}
+
+/* Hide modern tabs/content in classic mode */
+.gm-panel.classic .gm-tabs,
+.gm-panel.classic .gm-tab-content {
+  display: none;
+}
+
+/* Classic main view */
+.gm-classic-main {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.gm-panel.classic .gm-classic-main {
+  display: flex;
+}
+
+/* Classic main background */
+.gm-classic-body {
+  flex: 1;
+  background: url('/img/ffe/bg_vector.png') center center / cover no-repeat;
+  position: relative;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.gm-classic-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(192, 192, 192, 0.75);
+  pointer-events: none;
+}
+
+.gm-classic-body > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Classic player listbox */
+.gm-classic-playerlist {
+  height: 120px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 2px inset #808080;
+  font-size: 11px;
+  margin-bottom: 4px;
+  color: #000000;
+}
+
+.gm-classic-playerlist .gm-roster-item {
+  padding: 2px 4px;
+  border-bottom: 1px solid #e0e0e0;
+  color: #000000;
+}
+
+.gm-classic-playerlist .gm-roster-item:hover {
+  background: #000080;
+  color: #ffffff;
+}
+
+.gm-classic-playerlist .gm-roster-item.selected {
+  background: #000080;
+  color: #ffffff;
+}
+
+.gm-classic-playerlist .gm-char-portrait {
+  border: 1px solid #808080;
+}
+
+/* Classic VB3 buttons */
+.gm-classic-main .vb3-button {
+  font-size: 10px;
+  font-family: 'MS Sans Serif', 'Arial', sans-serif;
+  min-height: 22px;
+  padding: 2px 8px;
+  background: #c0c0c0;
+  border: 2px outset #c0c0c0;
+  color: #000000;
+  cursor: pointer;
+}
+
+.gm-classic-main .vb3-button:hover {
+  background: #d4d4d4;
+}
+
+.gm-classic-main .vb3-button:active {
+  border-style: inset;
+  background: #b0b0b0;
+}
+
+/* Classic button grid */
+.gm-classic-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.gm-classic-buttons .vb3-button {
+  width: 100%;
+}
+
+/* Classic gold/team label */
+.gm-classic-label {
+  font-size: 10px;
+  font-weight: bold;
+  margin: 4px 0 2px;
+  color: #000080;
+}
+
+/* Classic statusbar */
+.gm-panel.classic .gm-statusbar {
+  background: #c0c0c0;
+  border-top: 2px inset #c0c0c0;
+  color: #000000;
+}
+
+/* ==========================================================================
+   Classic VB3 Dialog Popups
+   ========================================================================== */
+
+.gm-vb3-dialog {
+  display: none;
+  flex-direction: column;
+  position: absolute;
+  z-index: 600;
+  border: 2px outset #c0c0c0;
+  background: #c0c0c0;
+  box-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+  font-family: 'MS Sans Serif', 'Arial', sans-serif;
+  font-size: 11px;
+  color: #000000;
+  image-rendering: pixelated;
+}
+
+.gm-vb3-dialog.active {
+  display: flex;
+}
+
+/* Dialog titlebar */
+.gm-vb3-dialog-titlebar {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  cursor: move;
+  flex-shrink: 0;
+}
+
+.gm-vb3-dialog-titlebar span {
+  flex: 1;
+  font-weight: bold;
+  font-size: 11px;
+  color: #ffffff;
+}
+
+.gm-vb3-dialog-close {
+  width: 16px;
+  height: 14px;
+  background: #c0c0c0;
+  border: 2px outset #c0c0c0;
+  font-size: 8px;
+  font-weight: bold;
+  color: #000000;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Dialog body with background image */
+.gm-vb3-dialog-body {
+  padding: 6px;
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+.gm-vb3-dialog-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(192, 192, 192, 0.70);
+  pointer-events: none;
+}
+
+.gm-vb3-dialog-body > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dialog-specific backgrounds */
+.gm-vb3-dialog[data-dialog="newchar"] .gm-vb3-dialog-body {
+  background-image: url('/img/ffe/bg_characters.png');
+}
+
+.gm-vb3-dialog[data-dialog="loadchar"] .gm-vb3-dialog-body {
+  background-image: url('/img/ffe/bg_motorcycle.png');
+}
+
+.gm-vb3-dialog[data-dialog="equipshop"] .gm-vb3-dialog-body {
+  background-image: url('/img/ffe/bg_airship_land.png');
+}
+
+.gm-vb3-dialog[data-dialog="itemshop"] .gm-vb3-dialog-body {
+  background-image: url('/img/ffe/bg_airship_sky.png');
+}
+
+/* Dialog form elements */
+.gm-vb3-dialog .vb3-label {
+  font-size: 10px;
+  margin-bottom: 2px;
+  display: block;
+}
+
+.gm-vb3-dialog .vb3-input {
+  width: 100%;
+  height: 20px;
+  font-size: 10px;
+  background: #ffffff;
+  border: 2px inset #c0c0c0;
+  color: #000000;
+  padding: 1px 4px;
+  margin-bottom: 4px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.gm-vb3-dialog .vb3-select {
+  width: 100%;
+  height: 20px;
+  font-size: 10px;
+  background: #ffffff;
+  border: 2px inset #c0c0c0;
+  color: #000000;
+  margin-bottom: 4px;
+  font-family: inherit;
+}
+
+.gm-vb3-dialog .vb3-listbox {
+  height: 80px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 2px inset #c0c0c0;
+  font-size: 10px;
+  margin-bottom: 4px;
+  color: #000000;
+}
+
+.gm-vb3-dialog .vb3-listbox-item {
+  padding: 1px 4px;
+  cursor: pointer;
+}
+
+.gm-vb3-dialog .vb3-listbox-item:hover {
+  background: #000080;
+  color: #ffffff;
+}
+
+.gm-vb3-dialog .vb3-listbox-item.selected {
+  background: #000080;
+  color: #ffffff;
+}
+
+.gm-vb3-dialog .vb3-btn-row {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.gm-vb3-dialog .vb3-button {
+  font-size: 10px;
+  font-family: 'MS Sans Serif', 'Arial', sans-serif;
+  min-height: 22px;
+  padding: 2px 8px;
+  background: #c0c0c0;
+  border: 2px outset #c0c0c0;
+  color: #000000;
+  cursor: pointer;
+  flex: 1;
+}
+
+.gm-vb3-dialog .vb3-button:active {
+  border-style: inset;
+}
+
+/* Character class icon grid in New Character dialog */
+.gm-vb3-class-icons {
+  display: grid;
+  grid-template-columns: repeat(6, 48px);
+  gap: 2px;
+  margin: 4px 0;
+  justify-content: center;
+}
+
+.gm-vb3-class-icon {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  cursor: pointer;
+  border: 2px outset #c0c0c0;
+  box-sizing: border-box;
+}
+
+.gm-vb3-class-icon:hover {
+  border-color: #000080;
+}
+
+.gm-vb3-class-icon.selected {
+  border: 2px inset #000080;
+}
+
+/* Password display in classic mode */
+.gm-vb3-dialog .gm-password-display {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  word-break: break-all;
+  background: #ffffff;
+  border: 2px inset #c0c0c0;
+  padding: 4px;
+  max-height: 40px;
+  overflow-y: auto;
+  color: #000000;
+}

@@ -9,6 +9,7 @@
   // Panel state
   let socket = null;
   let panelOpen = false;
+  let classicMode = localStorage.getItem('ffe-classic') === 'true';
   let selectedRosterChar = null;
   let selectedShopItem = null;
   let shopCategory = 'item';
@@ -141,7 +142,13 @@
     panelOpen = !panelOpen;
     panel.classList.toggle('active', panelOpen);
     ffeBtn.classList.toggle('active', panelOpen);
-    if (panelOpen) refreshStatus();
+    if (panelOpen) {
+      applyMode();
+      refreshStatus();
+    } else {
+      // Close all classic dialogs when closing panel
+      closeAllDialogs();
+    }
   }
 
   // -----------------------------------------------------------------------
@@ -408,6 +415,167 @@
   let statusFlushTimer = null;
 
   // -----------------------------------------------------------------------
+  // Classic Mode
+  // -----------------------------------------------------------------------
+  const modeToggle = document.getElementById('gm-mode-toggle');
+  const classicPlayerList = document.getElementById('gm-classic-playerlist');
+  const classicPasswordDisplay = document.getElementById('gm-classic-password');
+
+  function applyMode() {
+    panel.classList.toggle('classic', classicMode);
+    modeToggle.textContent = classicMode ? 'Modern' : 'Classic';
+    if (classicMode) renderClassicPlayerList();
+  }
+
+  function toggleMode() {
+    classicMode = !classicMode;
+    localStorage.setItem('ffe-classic', classicMode);
+    applyMode();
+    closeAllDialogs();
+  }
+
+  function renderClassicPlayerList() {
+    if (!classicPlayerList) return;
+    classicPlayerList.innerHTML = '';
+    for (var i = 0; i < roster.length; i++) {
+      var c = roster[i];
+      var portrait = PORTRAITS[c.type] || '';
+      var div = document.createElement('div');
+      div.className = 'gm-roster-item' + (selectedRosterChar === c.name ? ' selected' : '');
+      div.dataset.name = c.name;
+      div.innerHTML = (portrait ? '<img class="gm-char-portrait" src="' + portrait + '" alt="" />' : '') +
+        c.name + ' - ' + c.type + ' Lv' + c.level + ' HP:' + c.hp + '/' + c.maxHp + ' MP:' + c.mp + '/' + c.maxMp;
+      div.addEventListener('click', (function(name) {
+        return function() { selectRosterChar(name); renderClassicPlayerList(); };
+      })(c.name));
+      classicPlayerList.appendChild(div);
+    }
+    if (roster.length === 0) {
+      classicPlayerList.innerHTML = '<div style="padding:4px;font-size:10px;color:#888">No players. Click New Char to begin.</div>';
+    }
+  }
+
+  // -----------------------------------------------------------------------
+  // Classic VB3 Dialogs
+  // -----------------------------------------------------------------------
+  var dialogIds = ['gm-dlg-newchar', 'gm-dlg-loadchar', 'gm-dlg-equipshop', 'gm-dlg-itemshop'];
+
+  function openDialog(id) {
+    var dlg = document.getElementById(id);
+    if (dlg) dlg.classList.add('active');
+    // Populate shop lists when opening shop dialogs
+    if (id === 'gm-dlg-equipshop') populateShopDialog('equipshop', 'weapon');
+    if (id === 'gm-dlg-itemshop') populateShopDialog('itemshop', 'item');
+  }
+
+  function closeDialog(name) {
+    var dlg = document.getElementById('gm-dlg-' + name);
+    if (dlg) dlg.classList.remove('active');
+  }
+
+  function closeAllDialogs() {
+    dialogIds.forEach(function(id) {
+      var dlg = document.getElementById(id);
+      if (dlg) dlg.classList.remove('active');
+    });
+  }
+
+  function populateShopDialog(dialogKey, category) {
+    var charSelect = document.getElementById('gm-dlg-' + dialogKey + '-char');
+    var listEl = document.getElementById('gm-dlg-' + dialogKey + '-list');
+    // Populate character dropdown
+    if (charSelect) {
+      charSelect.innerHTML = '<option value="">-- Select --</option>';
+      roster.forEach(function(c) {
+        var opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.name + ' (' + c.type + ')';
+        charSelect.appendChild(opt);
+      });
+    }
+    // Populate item list
+    var items = SHOP_ITEMS[category] || [];
+    if (listEl) {
+      listEl.innerHTML = '';
+      items.forEach(function(item) {
+        var div = document.createElement('div');
+        div.className = 'vb3-listbox-item';
+        div.dataset.key = item.key;
+        div.textContent = item.name + ' (' + item.cost + 'g)';
+        div.addEventListener('click', function() {
+          listEl.querySelectorAll('.vb3-listbox-item').forEach(function(el) { el.classList.remove('selected'); });
+          div.classList.add('selected');
+        });
+        listEl.appendChild(div);
+      });
+    }
+  }
+
+  // Build class icon grid in New Character dialog
+  function buildClassIcons() {
+    var container = document.getElementById('gm-dlg-newchar-icons');
+    if (!container) return;
+    container.innerHTML = '';
+    CHARACTER_LIST.forEach(function(cls) {
+      var img = document.createElement('img');
+      img.className = 'gm-vb3-class-icon';
+      img.src = PORTRAITS[cls];
+      img.alt = cls;
+      img.title = cls.charAt(0).toUpperCase() + cls.slice(1);
+      img.dataset.cls = cls;
+      img.addEventListener('click', function() {
+        container.querySelectorAll('.gm-vb3-class-icon').forEach(function(el) { el.classList.remove('selected'); });
+        img.classList.add('selected');
+        var sel = document.getElementById('gm-dlg-newchar-class');
+        if (sel) sel.value = cls;
+      });
+      container.appendChild(img);
+    });
+  }
+
+  // Classic dialog button handlers
+  function classicNewCharCreate() {
+    var name = document.getElementById('gm-dlg-newchar-name').value.trim();
+    var type = document.getElementById('gm-dlg-newchar-class').value;
+    if (!name) { setStatus('Please enter a screen name'); return; }
+    sendCmd('//battle create ' + name + ' ' + type);
+    document.getElementById('gm-dlg-newchar-name').value = '';
+    setStatus('Player Added: ' + name + ' as ' + type);
+  }
+
+  function classicLoadCharConfirm() {
+    var name = document.getElementById('gm-dlg-loadchar-name').value.trim();
+    var pass = document.getElementById('gm-dlg-loadchar-pass').value.trim();
+    if (!name) { setStatus('Please enter a screen name'); return; }
+    if (!pass) { setStatus('Please enter a password'); return; }
+    sendCmd('//battle load ' + name + ' ' + pass);
+    setStatus('Loading character: ' + name);
+  }
+
+  function classicShopBuy(dialogKey) {
+    var charEl = document.getElementById('gm-dlg-' + dialogKey + '-char');
+    var listEl = document.getElementById('gm-dlg-' + dialogKey + '-list');
+    var charName = charEl ? charEl.value : '';
+    var selected = listEl ? listEl.querySelector('.vb3-listbox-item.selected') : null;
+    if (!charName) { setStatus('Please select a player'); return; }
+    if (!selected) { setStatus('No item selected'); return; }
+    sendCmd('//battle buy ' + charName + ' ' + selected.dataset.key);
+    setStatus('Buy Item: ' + selected.textContent + ' for ' + charName);
+  }
+
+  function classicSaveChar() {
+    if (!selectedRosterChar) { setStatus('Please select a player'); return; }
+    sendCmd('//battle save ' + selectedRosterChar);
+    setStatus('Saving password for ' + selectedRosterChar);
+  }
+
+  function classicTeamIncrement() {
+    if (!selectedRosterChar) { setStatus('Please select a player'); return; }
+    sendCmd('//battle team ' + selectedRosterChar);
+    setStatus('Team changed for ' + selectedRosterChar);
+  }
+
+  // -----------------------------------------------------------------------
   // Watch chat for status updates (via MutationObserver on chat-messages)
   // -----------------------------------------------------------------------
   function setupChatObserver() {
@@ -450,6 +618,9 @@
     ffeBtn.addEventListener('click', togglePanel);
     closeBtn.addEventListener('click', togglePanel);
 
+    // Mode toggle
+    modeToggle.addEventListener('click', toggleMode);
+
     // Tab switching
     tabs.forEach(t => {
       t.addEventListener('click', function() { switchTab(t.dataset.tab); });
@@ -480,8 +651,63 @@
     // Chat observer for auto-updates
     setupChatObserver();
 
+    // --- Classic mode buttons ---
+    var el;
+    el = document.getElementById('gm-classic-newchar');
+    if (el) el.addEventListener('click', function() { openDialog('gm-dlg-newchar'); });
+    el = document.getElementById('gm-classic-loadchar');
+    if (el) el.addEventListener('click', function() { openDialog('gm-dlg-loadchar'); });
+    el = document.getElementById('gm-classic-equipshop');
+    if (el) el.addEventListener('click', function() { openDialog('gm-dlg-equipshop'); });
+    el = document.getElementById('gm-classic-itemshop');
+    if (el) el.addEventListener('click', function() { openDialog('gm-dlg-itemshop'); });
+    el = document.getElementById('gm-classic-savechar');
+    if (el) el.addEventListener('click', classicSaveChar);
+    el = document.getElementById('gm-classic-removechar');
+    if (el) el.addEventListener('click', doRemove);
+    el = document.getElementById('gm-classic-clearall');
+    if (el) el.addEventListener('click', doClear);
+    el = document.getElementById('gm-classic-team');
+    if (el) el.addEventListener('click', classicTeamIncrement);
+    el = document.getElementById('gm-classic-start');
+    if (el) el.addEventListener('click', doStart);
+    el = document.getElementById('gm-classic-end');
+    if (el) el.addEventListener('click', doEnd);
+    el = document.getElementById('gm-classic-credits');
+    if (el) el.addEventListener('click', function() { setStatus('Created by the FFE Team, 1998-2000'); });
+    el = document.getElementById('gm-classic-exit');
+    if (el) el.addEventListener('click', togglePanel);
+
+    // Classic dialog buttons
+    el = document.getElementById('gm-dlg-newchar-create');
+    if (el) el.addEventListener('click', classicNewCharCreate);
+    el = document.getElementById('gm-dlg-loadchar-confirm');
+    if (el) el.addEventListener('click', classicLoadCharConfirm);
+    el = document.getElementById('gm-dlg-equipshop-buy');
+    if (el) el.addEventListener('click', function() { classicShopBuy('equipshop'); });
+    el = document.getElementById('gm-dlg-itemshop-buy');
+    if (el) el.addEventListener('click', function() { classicShopBuy('itemshop'); });
+
+    // Dialog close buttons (all buttons with data-close)
+    document.querySelectorAll('[data-close]').forEach(function(btn) {
+      btn.addEventListener('click', function() { closeDialog(btn.dataset.close); });
+    });
+
+    // Build class icon grid
+    buildClassIcons();
+
+    // Apply saved mode
+    applyMode();
+
     setStatus('Ready');
   }
+
+  // Also re-render classic player list when roster updates
+  var origRenderStatusRoster = renderStatusRoster;
+  renderStatusRoster = function() {
+    origRenderStatusRoster();
+    if (classicMode) renderClassicPlayerList();
+  };
 
   // Expose init for chat.js to call with socket
   window.initGMPanel = function(s) {

@@ -262,6 +262,7 @@
           <div class="gm-panel-titlebar">
             <img class="gm-panel-titlebar-icon" src="/img/ffe/app_icon.png" alt="FF" />
             <span class="gm-panel-titlebar-text">Final Fantasy Extreme</span>
+            <button class="gm-mode-toggle" id="gm-mode-toggle" title="Switch Classic/Modern">Classic</button>
             <button class="gm-panel-close" id="gm-panel-close">X</button>
           </div>
           <div class="gm-tabs">
@@ -384,6 +385,115 @@
           </div>
           <div class="gm-statusbar">
             <span id="gm-statusbar-text">Ready</span>
+          </div>
+
+          <!-- Classic VB3 Main View (hidden in modern mode) -->
+          <div class="gm-classic-main">
+            <div class="gm-classic-body">
+              <div class="gm-classic-label">Players:</div>
+              <div id="gm-classic-playerlist" class="gm-classic-playerlist"></div>
+              <div class="gm-classic-buttons">
+                <button class="vb3-button" id="gm-classic-newchar" title="Create a new character by inputting a players Screen Name and their character class.">New Char</button>
+                <button class="vb3-button" id="gm-classic-loadchar" title="Open the Load Character window where you input the password for a character.">Load Char</button>
+                <button class="vb3-button" id="gm-classic-savechar" title="Stores the password of the current player selected into the clipboard.">Save Char</button>
+                <button class="vb3-button" id="gm-classic-removechar" title="Remove the currently selected player from the game.">Remove Char</button>
+                <button class="vb3-button" id="gm-classic-clearall" title="Clear all the current players in the game from memory.">Clear Characters</button>
+                <button class="vb3-button" id="gm-classic-team" title="Increment the currently selected player's team number by one.">Team +</button>
+                <button class="vb3-button" id="gm-classic-equipshop" title="Enter the equipment shop where you can purchase weapons and armor.">Equipment Shop</button>
+                <button class="vb3-button" id="gm-classic-itemshop" title="Enter the item shop where you can purchase items.">Item Shop</button>
+                <button class="vb3-button" id="gm-classic-start" title="Start the battle.">Start Battle</button>
+                <button class="vb3-button" id="gm-classic-end" title="End the battle.">End Battle</button>
+                <button class="vb3-button" id="gm-classic-credits" title="Show the credits page.">Credits</button>
+                <button class="vb3-button" id="gm-classic-exit" title="Exit the game.">Exit</button>
+              </div>
+              <div id="gm-classic-password" class="gm-password-display" style="display:none;background:#fff;color:#000;border:2px inset #c0c0c0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classic VB3 Dialog: New Character -->
+        <div class="gm-vb3-dialog" id="gm-dlg-newchar" data-dialog="newchar" style="right:350px;bottom:200px;width:280px">
+          <div class="gm-vb3-dialog-titlebar">
+            <span>New Character</span>
+            <button class="gm-vb3-dialog-close" data-close="newchar">X</button>
+          </div>
+          <div class="gm-vb3-dialog-body">
+            <label class="vb3-label">Screen Name:</label>
+            <input type="text" class="vb3-input" id="gm-dlg-newchar-name" placeholder="Enter screen name" />
+            <label class="vb3-label">Class:</label>
+            <div class="gm-vb3-class-icons" id="gm-dlg-newchar-icons"></div>
+            <select class="vb3-select" id="gm-dlg-newchar-class">
+              <option value="terra">Terra - Magic Warrior</option>
+              <option value="locke">Locke - Treasure Hunter</option>
+              <option value="edgar">Edgar - Engineer</option>
+              <option value="sabin">Sabin - Black Belt</option>
+              <option value="celes">Celes - Rune Knight</option>
+              <option value="setzer">Setzer - Gambler</option>
+              <option value="shadow">Shadow - Ninja</option>
+              <option value="cyan">Cyan - Knight</option>
+              <option value="gau">Gau - Beast</option>
+              <option value="mog">Mog - Dancer</option>
+              <option value="strago">Strago - Lore Master</option>
+              <option value="relm">Relm - Artist</option>
+            </select>
+            <div class="vb3-btn-row">
+              <button class="vb3-button" id="gm-dlg-newchar-create">Create</button>
+              <button class="vb3-button" data-close="newchar">Exit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classic VB3 Dialog: Load Character -->
+        <div class="gm-vb3-dialog" id="gm-dlg-loadchar" data-dialog="loadchar" style="right:300px;bottom:250px;width:280px">
+          <div class="gm-vb3-dialog-titlebar">
+            <span>Load Character</span>
+            <button class="gm-vb3-dialog-close" data-close="loadchar">X</button>
+          </div>
+          <div class="gm-vb3-dialog-body">
+            <label class="vb3-label">Name:</label>
+            <input type="text" class="vb3-input" id="gm-dlg-loadchar-name" placeholder="Screen name" />
+            <label class="vb3-label">Password:</label>
+            <input type="text" class="vb3-input" id="gm-dlg-loadchar-pass" placeholder="Password" />
+            <div class="vb3-btn-row">
+              <button class="vb3-button" id="gm-dlg-loadchar-confirm">Confirm</button>
+              <button class="vb3-button" data-close="loadchar">Exit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classic VB3 Dialog: Equipment Shop -->
+        <div class="gm-vb3-dialog" id="gm-dlg-equipshop" data-dialog="equipshop" style="right:250px;bottom:220px;width:260px">
+          <div class="gm-vb3-dialog-titlebar">
+            <span>Equipment Shop</span>
+            <button class="gm-vb3-dialog-close" data-close="equipshop">X</button>
+          </div>
+          <div class="gm-vb3-dialog-body">
+            <label class="vb3-label">Player:</label>
+            <select class="vb3-select" id="gm-dlg-equipshop-char"></select>
+            <div id="gm-dlg-equipshop-list" class="vb3-listbox"></div>
+            <div class="vb3-btn-row">
+              <button class="vb3-button" id="gm-dlg-equipshop-buy">Buy</button>
+              <button class="vb3-button" id="gm-dlg-equipshop-sell">Sell</button>
+              <button class="vb3-button" data-close="equipshop">Exit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classic VB3 Dialog: Item Shop -->
+        <div class="gm-vb3-dialog" id="gm-dlg-itemshop" data-dialog="itemshop" style="right:200px;bottom:240px;width:300px">
+          <div class="gm-vb3-dialog-titlebar">
+            <span>Item Shop</span>
+            <button class="gm-vb3-dialog-close" data-close="itemshop">X</button>
+          </div>
+          <div class="gm-vb3-dialog-body">
+            <label class="vb3-label">Player:</label>
+            <select class="vb3-select" id="gm-dlg-itemshop-char"></select>
+            <div id="gm-dlg-itemshop-list" class="vb3-listbox"></div>
+            <div class="vb3-btn-row">
+              <button class="vb3-button" id="gm-dlg-itemshop-buy">Buy</button>
+              <button class="vb3-button" id="gm-dlg-itemshop-sell">Sell</button>
+              <button class="vb3-button" data-close="itemshop">Exit</button>
+            </div>
           </div>
         </div>
       </div>
