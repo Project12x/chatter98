@@ -48,6 +48,7 @@ function handleBattleSetup(args, user, roomName, allUsers) {
     case 'team': return cmdTeam(parts.slice(1), user, roomName);
     case 'status': return cmdStatus(parts.slice(1), user, roomName);
     case 'end': return cmdEnd(user, roomName);
+    case 'clear': return cmdClear(user, roomName);
     case 'help': return cmdHelp();
     case 'spells': return cmdSpells();
     case 'items': return cmdItems();
@@ -238,6 +239,18 @@ function cmdEnd(user, roomName) {
 
   engine.endBattle(roomName);
   return { handled: true, messages: ['The battle has been ended by ' + user.screenName + '.'] };
+}
+
+function cmdClear(user, roomName) {
+  const battle = engine.getBattle(roomName);
+  if (!battle) return { handled: true, messages: ['No battle data to clear.'] };
+  if (battle.active) {
+    return { handled: true, messages: ['Cannot clear characters during an active battle. Use //battle end first.'] };
+  }
+
+  const count = battle.characters.size;
+  engine.endBattle(roomName);
+  return { handled: true, messages: [`${count} character(s) cleared from memory by ${user.screenName}.`] };
 }
 
 function cmdHelp() {
