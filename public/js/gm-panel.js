@@ -511,27 +511,7 @@
     }
   }
 
-  // Build class icon grid in New Character dialog
-  function buildClassIcons() {
-    var container = document.getElementById('gm-dlg-newchar-icons');
-    if (!container) return;
-    container.innerHTML = '';
-    CHARACTER_LIST.forEach(function(cls) {
-      var img = document.createElement('img');
-      img.className = 'gm-vb3-class-icon';
-      img.src = PORTRAITS[cls];
-      img.alt = cls;
-      img.title = cls.charAt(0).toUpperCase() + cls.slice(1);
-      img.dataset.cls = cls;
-      img.addEventListener('click', function() {
-        container.querySelectorAll('.gm-vb3-class-icon').forEach(function(el) { el.classList.remove('selected'); });
-        img.classList.add('selected');
-        var sel = document.getElementById('gm-dlg-newchar-class');
-        if (sel) sel.value = cls;
-      });
-      container.appendChild(img);
-    });
-  }
+
 
   // Classic dialog button handlers
   function classicNewCharCreate() {
@@ -669,10 +649,7 @@
     if (el) el.addEventListener('click', doClear);
     el = document.getElementById('gm-classic-team');
     if (el) el.addEventListener('click', classicTeamIncrement);
-    el = document.getElementById('gm-classic-start');
-    if (el) el.addEventListener('click', doStart);
-    el = document.getElementById('gm-classic-end');
-    if (el) el.addEventListener('click', doEnd);
+
     el = document.getElementById('gm-classic-credits');
     if (el) el.addEventListener('click', function() { setStatus('Created by the FFE Team, 1998-2000'); });
     el = document.getElementById('gm-classic-exit');
@@ -693,8 +670,7 @@
       btn.addEventListener('click', function() { closeDialog(btn.dataset.close); });
     });
 
-    // Build class icon grid
-    buildClassIcons();
+
 
     // Apply saved mode
     applyMode();

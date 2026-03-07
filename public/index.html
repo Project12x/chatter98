@@ -392,19 +392,18 @@
             <div class="gm-classic-body">
               <div class="gm-classic-label">Players:</div>
               <div id="gm-classic-playerlist" class="gm-classic-playerlist"></div>
+              <div class="gm-classic-label gm-classic-aol-label">For AOL 3.0</div>
               <div class="gm-classic-buttons">
-                <button class="vb3-button" id="gm-classic-newchar" title="Create a new character by inputting a players Screen Name and their character class.">New Char</button>
-                <button class="vb3-button" id="gm-classic-loadchar" title="Open the Load Character window where you input the password for a character.">Load Char</button>
+                <button class="vb3-button" id="gm-classic-newchar" title="The New Char button allows you to create a new character by inputting a players Screen Name and their character class.">New Char</button>
                 <button class="vb3-button" id="gm-classic-savechar" title="Stores the password of the current player selected into the clipboard.">Save Char</button>
-                <button class="vb3-button" id="gm-classic-removechar" title="Remove the currently selected player from the game.">Remove Char</button>
-                <button class="vb3-button" id="gm-classic-clearall" title="Clear all the current players in the game from memory.">Clear Characters</button>
-                <button class="vb3-button" id="gm-classic-team" title="Increment the currently selected player's team number by one.">Team +</button>
-                <button class="vb3-button" id="gm-classic-equipshop" title="Enter the equipment shop where you can purchase weapons and armor.">Equipment Shop</button>
-                <button class="vb3-button" id="gm-classic-itemshop" title="Enter the item shop where you can purchase items.">Item Shop</button>
-                <button class="vb3-button" id="gm-classic-start" title="Start the battle.">Start Battle</button>
-                <button class="vb3-button" id="gm-classic-end" title="End the battle.">End Battle</button>
-                <button class="vb3-button" id="gm-classic-credits" title="Show the credits page.">Credits</button>
-                <button class="vb3-button" id="gm-classic-exit" title="Exit the game.">Exit</button>
+                <button class="vb3-button" id="gm-classic-equipshop" title="This button lets you enter the equipment shop where you can purchase weapons and armor for the player selected.">Equip Shop</button>
+                <button class="vb3-button" id="gm-classic-clearall" title="This button will clear all the current players in the game from memory. Make sure you record down the password for the character somewhere in case you made any changes.">Clear</button>
+                <button class="vb3-button vb3-button-wide" id="gm-classic-team" title="Increment the currently selected player's team number by one.">Switch Team</button>
+                <button class="vb3-button" id="gm-classic-loadchar" title="This button will open the Load Character window where you input the password for a character and ask for confirmation to add him or her into the game.">Load Char</button>
+                <button class="vb3-button" id="gm-classic-removechar" title="Remove the currently selected player from the game.">Remove</button>
+                <button class="vb3-button" id="gm-classic-itemshop" title="This button will allow you to enter the item shop where you can purchase items for the currently selected player.">Item Shop</button>
+                <button class="vb3-button" id="gm-classic-credits" title="This will show the credits page of who helped create the game.">Credits</button>
+                <button class="vb3-button vb3-button-wide" id="gm-classic-exit" title="This exits the game.">Exit</button>
               </div>
               <div id="gm-classic-password" class="gm-password-display" style="display:none;background:#fff;color:#000;border:2px inset #c0c0c0"></div>
             </div>
@@ -412,7 +411,7 @@
         </div>
 
         <!-- Classic VB3 Dialog: New Character -->
-        <div class="gm-vb3-dialog" id="gm-dlg-newchar" data-dialog="newchar" style="right:350px;bottom:200px;width:280px">
+        <div class="gm-vb3-dialog" id="gm-dlg-newchar" data-dialog="newchar" style="right:350px;bottom:200px;width:480px">
           <div class="gm-vb3-dialog-titlebar">
             <span>New Character</span>
             <button class="gm-vb3-dialog-close" data-close="newchar">X</button>
@@ -421,7 +420,7 @@
             <label class="vb3-label">Screen Name:</label>
             <input type="text" class="vb3-input" id="gm-dlg-newchar-name" placeholder="Enter screen name" />
             <label class="vb3-label">Class:</label>
-            <div class="gm-vb3-class-icons" id="gm-dlg-newchar-icons"></div>
+
             <select class="vb3-select" id="gm-dlg-newchar-class">
               <option value="terra">Terra - Magic Warrior</option>
               <option value="locke">Locke - Treasure Hunter</option>
@@ -444,7 +443,7 @@
         </div>
 
         <!-- Classic VB3 Dialog: Load Character -->
-        <div class="gm-vb3-dialog" id="gm-dlg-loadchar" data-dialog="loadchar" style="right:300px;bottom:250px;width:280px">
+        <div class="gm-vb3-dialog" id="gm-dlg-loadchar" data-dialog="loadchar" style="right:300px;bottom:250px;width:560px">
           <div class="gm-vb3-dialog-titlebar">
             <span>Load Character</span>
             <button class="gm-vb3-dialog-close" data-close="loadchar">X</button>
@@ -462,7 +461,7 @@
         </div>
 
         <!-- Classic VB3 Dialog: Equipment Shop -->
-        <div class="gm-vb3-dialog" id="gm-dlg-equipshop" data-dialog="equipshop" style="right:250px;bottom:220px;width:260px">
+        <div class="gm-vb3-dialog" id="gm-dlg-equipshop" data-dialog="equipshop" style="right:250px;bottom:220px;width:480px">
           <div class="gm-vb3-dialog-titlebar">
             <span>Equipment Shop</span>
             <button class="gm-vb3-dialog-close" data-close="equipshop">X</button>
@@ -480,7 +479,7 @@
         </div>
 
         <!-- Classic VB3 Dialog: Item Shop -->
-        <div class="gm-vb3-dialog" id="gm-dlg-itemshop" data-dialog="itemshop" style="right:200px;bottom:240px;width:300px">
+        <div class="gm-vb3-dialog" id="gm-dlg-itemshop" data-dialog="itemshop" style="right:200px;bottom:240px;width:560px">
           <div class="gm-vb3-dialog-titlebar">
             <span>Item Shop</span>
             <button class="gm-vb3-dialog-close" data-close="itemshop">X</button>
