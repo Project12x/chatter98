@@ -87,17 +87,33 @@
     signonBtn.textContent = 'Connecting...';
     signonError.textContent = '';
 
+    // Track sign-on and modem completion for sequencing
+    let signedOn = false;
+    let modemDone = false;
+    let signOnResult = null;
+
+    function tryFinishSignOn() {
+      if (!signedOn || !modemDone) return;
+      if (signOnResult && signOnResult.ok) {
+        myScreenName = signOnResult.screenName;
+        signonScreen.style.display = 'none';
+        aolApp.classList.add('active');
+        AOLSounds.welcome();
+        UI.showView('room-browser');
+      }
+    }
+
     // Play modem sound
     AOLSounds.modemConnect(function() {
-      // modem sound finished (or context not yet created)
+      modemDone = true;
+      tryFinishSignOn();
     });
 
     socket.emit('sign-on', { screenName: name }, function(result) {
       if (result.ok) {
-        myScreenName = result.screenName;
-        signonScreen.style.display = 'none';
-        aolApp.classList.add('active');
-        UI.showView('room-browser');
+        signOnResult = result;
+        signedOn = true;
+        tryFinishSignOn();
       } else {
         signonError.textContent = result.error;
         signonBtn.disabled = false;
@@ -536,8 +552,9 @@
   // Sign Off
   document.getElementById('menu-sign-off').addEventListener('click', function() {
     if (confirm('Sign off from AOL?')) {
+      AOLSounds.goodbye();
       socket.disconnect();
-      window.location.reload();
+      setTimeout(function() { window.location.reload(); }, 1500);
     }
   });
 

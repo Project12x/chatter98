@@ -1,103 +1,36 @@
 // ==========================================================================
-// AOL Sound Effects - Synthesized via Web Audio API
+// AOL Sound Effects - Authentic WAV files from AOL 4.0
 // ==========================================================================
 
 const AOLSounds = (function() {
-  let audioCtx = null;
+  // Pre-load audio elements for instant playback
+  const sounds = {
+    welcome: new Audio('/sounds/aol/Welcome.wav'),
+    goodbye: new Audio('/sounds/aol/Goodbye.wav'),
+    doorOpen: new Audio('/sounds/aol/dooropen.wav'),
+    doorClose: new Audio('/sounds/aol/doorslam.wav'),
+    imReceived: new Audio('/sounds/aol/imrcv.wav'),
+    imSend: new Audio('/sounds/aol/imsend.wav'),
+    youveGotMail: new Audio('/sounds/aol/youGotmail.wav')
+  };
 
-  function getCtx() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    return audioCtx;
+  // Set volume for all sounds
+  Object.values(sounds).forEach(s => { s.volume = 0.5; });
+
+  function play(name) {
+    const snd = sounds[name];
+    if (!snd) return;
+    // Reset to start if already playing
+    snd.currentTime = 0;
+    snd.play().catch(() => {
+      // Browser may block autoplay before user interaction
+    });
   }
 
-  // Door open sound (user joins) - quick ascending tone
-  function doorOpen() {
-    const ctx = getCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(400, ctx.currentTime);
-    osc.frequency.linearRampToValueAtTime(800, ctx.currentTime + 0.12);
-
-    gain.gain.setValueAtTime(0.3, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
-
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.2);
-  }
-
-  // Door close sound (user leaves) - quick descending tone
-  function doorClose() {
-    const ctx = getCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(600, ctx.currentTime);
-    osc.frequency.linearRampToValueAtTime(300, ctx.currentTime + 0.15);
-
-    gain.gain.setValueAtTime(0.3, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
-
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.25);
-  }
-
-  // IM received chime - two quick tones
-  function imReceived() {
-    const ctx = getCtx();
-
-    function playTone(freq, startTime, duration) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, startTime);
-      gain.gain.setValueAtTime(0.25, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
-      osc.start(startTime);
-      osc.stop(startTime + duration);
-    }
-
-    playTone(880, ctx.currentTime, 0.1);
-    playTone(1100, ctx.currentTime + 0.12, 0.15);
-  }
-
-  // "You've Got Mail" style notification - three ascending tones
-  function youveGotMail() {
-    const ctx = getCtx();
-
-    function playTone(freq, startTime, duration) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, startTime);
-      gain.gain.setValueAtTime(0.3, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
-      osc.start(startTime);
-      osc.stop(startTime + duration);
-    }
-
-    playTone(523, ctx.currentTime, 0.2);
-    playTone(659, ctx.currentTime + 0.22, 0.2);
-    playTone(784, ctx.currentTime + 0.44, 0.3);
-  }
-
-  // Modem dial-up sound (simplified) - for sign-on screen
+  // Modem dial-up sound (synthesized) - for sign-on screen
+  // Keep synthesized version since dial-up.wav is 5MB
   function modemConnect(callback) {
-    const ctx = getCtx();
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const duration = 2.5;
 
     // Dialing tones
@@ -106,16 +39,16 @@ const AOLSounds = (function() {
       [852, 1209], [852, 1336], [941, 1209]
     ];
 
-    let time = ctx.currentTime;
+    let time = audioCtx.currentTime;
     for (let i = 0; i < 7; i++) {
       const [f1, f2] = dtmfFreqs[i % dtmfFreqs.length];
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
 
       osc1.connect(gain);
       osc2.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(audioCtx.destination);
 
       osc1.frequency.setValueAtTime(f1, time);
       osc2.frequency.setValueAtTime(f2, time);
@@ -132,10 +65,10 @@ const AOLSounds = (function() {
 
     // Carrier tone / handshake noise
     time += 0.2;
-    const noise = ctx.createOscillator();
-    const noiseGain = ctx.createGain();
+    const noise = audioCtx.createOscillator();
+    const noiseGain = audioCtx.createGain();
     noise.connect(noiseGain);
-    noiseGain.connect(ctx.destination);
+    noiseGain.connect(audioCtx.destination);
     noise.type = 'sawtooth';
     noise.frequency.setValueAtTime(2400, time);
     noise.frequency.linearRampToValueAtTime(1200, time + 0.5);
@@ -147,10 +80,10 @@ const AOLSounds = (function() {
     noise.stop(time + 1.2);
 
     // Final connect tone
-    const connect = ctx.createOscillator();
-    const connectGain = ctx.createGain();
+    const connect = audioCtx.createOscillator();
+    const connectGain = audioCtx.createGain();
     connect.connect(connectGain);
-    connectGain.connect(ctx.destination);
+    connectGain.connect(audioCtx.destination);
     connect.type = 'sine';
     connect.frequency.setValueAtTime(1000, time + 1.3);
     connectGain.gain.setValueAtTime(0.15, time + 1.3);
@@ -164,10 +97,13 @@ const AOLSounds = (function() {
   }
 
   return {
-    doorOpen,
-    doorClose,
-    imReceived,
-    youveGotMail,
+    welcome() { play('welcome'); },
+    goodbye() { play('goodbye'); },
+    doorOpen() { play('doorOpen'); },
+    doorClose() { play('doorClose'); },
+    imReceived() { play('imReceived'); },
+    imSend() { play('imSend'); },
+    youveGotMail() { play('youveGotMail'); },
     modemConnect
   };
 })();
