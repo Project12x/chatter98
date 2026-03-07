@@ -1,0 +1,17 @@
+{
+  "name": "chatter98",
+  "version": "0.1.0",
+  "description": "AOL chatroom circa 1998 — RP-focused recreation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "npx -y nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "socket.io": "^4.8.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

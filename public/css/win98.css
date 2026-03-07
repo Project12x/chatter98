@@ -1,0 +1,421 @@
+/* ==========================================================================
+   Windows 98 Design System
+   Authentic recreation of the Win98 widget toolkit
+   ========================================================================== */
+
+:root {
+  --win98-bg: #c0c0c0;
+  --win98-dark: #808080;
+  --win98-darker: #404040;
+  --win98-light: #dfdfdf;
+  --win98-white: #ffffff;
+  --win98-black: #000000;
+  --win98-title-active: #000080;
+  --win98-title-inactive: #808080;
+  --win98-title-text: #ffffff;
+  --win98-highlight: #000080;
+  --win98-highlight-text: #ffffff;
+  --win98-button-face: #c0c0c0;
+  --win98-field-bg: #ffffff;
+  --win98-field-text: #000000;
+  --win98-font:
+    "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Geneva, sans-serif;
+  --win98-font-size: 11px;
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--win98-font);
+  font-size: var(--win98-font-size);
+  background: #008080; /* Classic teal desktop */
+  color: var(--win98-black);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  user-select: none;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+}
+
+/* Beveled borders - the signature Win98 look */
+.win98-outset {
+  border: 2px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+}
+
+.win98-inset {
+  border: 2px solid;
+  border-color: var(--win98-darker) var(--win98-white) var(--win98-white)
+    var(--win98-darker);
+}
+
+.win98-field {
+  border: 2px solid;
+  border-color: var(--win98-dark) var(--win98-white) var(--win98-white)
+    var(--win98-dark);
+  background: var(--win98-field-bg);
+  color: var(--win98-field-text);
+  font-family: var(--win98-font);
+  font-size: var(--win98-font-size);
+}
+
+/* Window */
+.win98-window {
+  background: var(--win98-bg);
+  border: 2px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+  box-shadow: 1px 1px 0 var(--win98-black);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Title bar */
+.win98-titlebar {
+  background: linear-gradient(90deg, var(--win98-title-active), #1084d0);
+  color: var(--win98-title-text);
+  padding: 2px 3px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: bold;
+  font-size: 11px;
+  height: 20px;
+  cursor: default;
+  flex-shrink: 0;
+}
+
+.win98-titlebar.inactive {
+  background: linear-gradient(90deg, var(--win98-title-inactive), #b5b5b5);
+}
+
+.win98-titlebar-icon {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+
+.win98-titlebar-text {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.win98-titlebar-buttons {
+  display: flex;
+  gap: 1px;
+}
+
+.win98-titlebar-btn {
+  width: 16px;
+  height: 14px;
+  background: var(--win98-button-face);
+  border: 1px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 8px;
+  font-weight: bold;
+  font-family: "Marlett", var(--win98-font);
+  line-height: 1;
+  padding: 0;
+}
+
+.win98-titlebar-btn:active {
+  border-color: var(--win98-darker) var(--win98-white) var(--win98-white)
+    var(--win98-darker);
+  padding: 1px 0 0 1px;
+}
+
+/* Buttons */
+.win98-button {
+  background: var(--win98-button-face);
+  border: 2px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+  font-family: var(--win98-font);
+  font-size: var(--win98-font-size);
+  padding: 2px 12px;
+  cursor: pointer;
+  outline: none;
+  min-height: 23px;
+}
+
+.win98-button:active {
+  border-color: var(--win98-darker) var(--win98-white) var(--win98-white)
+    var(--win98-darker);
+  padding: 3px 11px 1px 13px;
+}
+
+.win98-button:focus {
+  outline: 1px dotted var(--win98-black);
+  outline-offset: -4px;
+}
+
+.win98-button-default {
+  box-shadow:
+    inset -1px -1px 0 var(--win98-dark),
+    inset 1px 1px 0 var(--win98-light);
+  outline: 1px solid var(--win98-black);
+}
+
+.win98-button:disabled {
+  color: var(--win98-dark);
+  text-shadow: 1px 1px 0 var(--win98-white);
+  cursor: default;
+}
+
+/* Input fields */
+.win98-input {
+  border: 2px solid;
+  border-color: var(--win98-dark) var(--win98-white) var(--win98-white)
+    var(--win98-dark);
+  background: var(--win98-field-bg);
+  color: var(--win98-field-text);
+  font-family: var(--win98-font);
+  font-size: var(--win98-font-size);
+  padding: 2px 4px;
+  outline: none;
+}
+
+.win98-input:focus {
+  outline: none;
+}
+
+/* Select / Dropdown */
+.win98-select {
+  border: 2px solid;
+  border-color: var(--win98-dark) var(--win98-white) var(--win98-white)
+    var(--win98-dark);
+  background: var(--win98-field-bg);
+  color: var(--win98-field-text);
+  font-family: var(--win98-font);
+  font-size: var(--win98-font-size);
+  padding: 1px 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Menu bar */
+.win98-menubar {
+  background: var(--win98-bg);
+  display: flex;
+  padding: 1px 0;
+  border-bottom: 1px solid var(--win98-dark);
+  flex-shrink: 0;
+}
+
+.win98-menu-item {
+  padding: 2px 8px;
+  cursor: pointer;
+  position: relative;
+}
+
+.win98-menu-item:hover {
+  background: var(--win98-highlight);
+  color: var(--win98-highlight-text);
+}
+
+.win98-menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: var(--win98-bg);
+  border: 2px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  min-width: 160px;
+}
+
+.win98-menu-item:hover .win98-menu-dropdown {
+  display: block;
+}
+
+.win98-menu-dropdown-item {
+  padding: 3px 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.win98-menu-dropdown-item:hover {
+  background: var(--win98-highlight);
+  color: var(--win98-highlight-text);
+}
+
+.win98-menu-separator {
+  border-top: 1px solid var(--win98-dark);
+  border-bottom: 1px solid var(--win98-white);
+  margin: 2px 2px;
+}
+
+/* Status bar */
+.win98-statusbar {
+  background: var(--win98-bg);
+  border-top: 1px solid var(--win98-dark);
+  padding: 2px 4px;
+  font-size: 11px;
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.win98-statusbar-panel {
+  border: 1px solid;
+  border-color: var(--win98-dark) var(--win98-white) var(--win98-white)
+    var(--win98-dark);
+  padding: 0 4px;
+  flex: 1;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background: repeating-comb;
+  background-image: url("data:image/svg+xml,%3Csvg width='2' height='2' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='1' height='1' fill='%23c0c0c0'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23c0c0c0'/%3E%3Crect x='1' width='1' height='1' fill='white'/%3E%3Crect y='1' width='1' height='1' fill='white'/%3E%3C/svg%3E");
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--win98-bg);
+  border: 2px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+}
+
+::-webkit-scrollbar-button {
+  background: var(--win98-bg);
+  border: 2px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+  width: 16px;
+  height: 16px;
+}
+
+/* Tabs */
+.win98-tabs {
+  display: flex;
+  padding: 0 4px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 1;
+}
+
+.win98-tab {
+  background: var(--win98-bg);
+  border: 1px solid var(--win98-dark);
+  border-bottom: none;
+  padding: 3px 12px;
+  cursor: pointer;
+  margin-right: 2px;
+  position: relative;
+  top: 1px;
+}
+
+.win98-tab.active {
+  background: var(--win98-bg);
+  border-color: var(--win98-dark);
+  border-bottom: 1px solid var(--win98-bg);
+  top: 0;
+  padding-bottom: 4px;
+  font-weight: bold;
+}
+
+/* Group box */
+.win98-groupbox {
+  border: 1px solid var(--win98-dark);
+  margin: 8px;
+  padding: 12px 8px 8px;
+  position: relative;
+}
+
+.win98-groupbox-label {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  background: var(--win98-bg);
+  padding: 0 4px;
+  font-size: 11px;
+}
+
+/* Modal overlay */
+.win98-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+/* Context menu */
+.win98-context-menu {
+  position: fixed;
+  background: var(--win98-bg);
+  border: 2px solid;
+  border-color: var(--win98-white) var(--win98-darker) var(--win98-darker)
+    var(--win98-white);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+  z-index: 10000;
+  min-width: 140px;
+  padding: 2px;
+}
+
+.win98-context-item {
+  padding: 3px 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.win98-context-item:hover {
+  background: var(--win98-highlight);
+  color: var(--win98-highlight-text);
+}
+
+/* List box */
+.win98-listbox {
+  border: 2px solid;
+  border-color: var(--win98-dark) var(--win98-white) var(--win98-white)
+    var(--win98-dark);
+  background: var(--win98-field-bg);
+  overflow-y: auto;
+  font-family: var(--win98-font);
+  font-size: var(--win98-font-size);
+}
+
+.win98-listbox-item {
+  padding: 1px 4px;
+  cursor: pointer;
+}
+
+.win98-listbox-item:hover {
+  background: var(--win98-highlight);
+  color: var(--win98-highlight-text);
+}
+
+.win98-listbox-item.selected {
+  background: var(--win98-highlight);
+  color: var(--win98-highlight-text);
+}

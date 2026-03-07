@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chatter98 - AOL Chat</title>
+    <meta
+      name="description"
+      content="AOL Chatroom circa 1998 - RP-focused recreation"
+    />
+    <link rel="stylesheet" href="/css/win98.css" />
+    <link rel="stylesheet" href="/css/aol.css" />
+  </head>
+  <body>
+    <!-- ================================================================== -->
+    <!-- SIGN-ON SCREEN                                                     -->
+    <!-- ================================================================== -->
+    <div id="signon-screen" class="aol-signon">
+      <div class="aol-signon-box win98-window">
+        <div class="aol-signon-header">
+          <div class="aol-signon-logo">
+            <span class="aol-triangle"></span>AMERICA ONLINE
+          </div>
+          <div class="aol-signon-subtitle">Version 4.0</div>
+        </div>
+        <div class="aol-signon-body">
+          <div class="aol-signon-field">
+            <label for="screenname-input">Select Screen Name:</label>
+            <input
+              type="text"
+              id="screenname-input"
+              class="win98-input"
+              maxlength="16"
+              placeholder="Enter screen name..."
+              autocomplete="off"
+            />
+          </div>
+          <div id="signon-error" class="aol-signon-error"></div>
+          <div class="aol-signon-buttons">
+            <button
+              id="signon-btn"
+              class="win98-button win98-button-default aol-signon-btn"
+            >
+              Sign On
+            </button>
+          </div>
+        </div>
+        <div class="aol-signon-footer">
+          &copy; 1998 America Online, Inc. All rights reserved.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- MAIN AOL APPLICATION                                               -->
+    <!-- ================================================================== -->
+    <div id="aol-app" class="aol-app">
+      <!-- Title Bar -->
+      <div class="win98-titlebar" id="main-titlebar">
+        <span class="win98-titlebar-text" id="main-title-text"
+          >AOL - Town Square</span
+        >
+        <div class="win98-titlebar-buttons">
+          <button class="win98-titlebar-btn" title="Minimize">_</button>
+          <button class="win98-titlebar-btn" title="Maximize">&#9633;</button>
+          <button class="win98-titlebar-btn" title="Close">X</button>
+        </div>
+      </div>
+
+      <!-- Menu Bar -->
+      <div class="win98-menubar">
+        <div class="win98-menu-item">
+          File
+          <div class="win98-menu-dropdown">
+            <div class="win98-menu-dropdown-item" id="menu-save-log">
+              Save Chat Log
+            </div>
+            <div class="win98-menu-separator"></div>
+            <div class="win98-menu-dropdown-item" id="menu-sign-off">
+              Sign Off
+            </div>
+          </div>
+        </div>
+        <div class="win98-menu-item">
+          Edit
+          <div class="win98-menu-dropdown">
+            <div class="win98-menu-dropdown-item" id="menu-my-profile">
+              My Profile
+            </div>
+          </div>
+        </div>
+        <div class="win98-menu-item">
+          People
+          <div class="win98-menu-dropdown">
+            <div class="win98-menu-dropdown-item" id="menu-people-connection">
+              People Connection
+            </div>
+            <div class="win98-menu-separator"></div>
+            <div class="win98-menu-dropdown-item" id="menu-chat-room-list">
+              Chat Room List
+            </div>
+            <div class="win98-menu-dropdown-item" id="menu-private-room">
+              Enter Private Room
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AOL Toolbar -->
+      <div class="aol-toolbar">
+        <button class="aol-toolbar-btn" id="toolbar-read">
+          <span class="aol-toolbar-btn-icon">&#128231;</span>
+          Read
+        </button>
+        <button class="aol-toolbar-btn" id="toolbar-write">
+          <span class="aol-toolbar-btn-icon">&#9997;</span>
+          Write
+        </button>
+        <div class="aol-toolbar-separator"></div>
+        <button
+          class="aol-toolbar-btn"
+          id="toolbar-rooms"
+          title="People Connection"
+        >
+          <span class="aol-toolbar-btn-icon">&#128101;</span>
+          Chat
+        </button>
+        <button class="aol-toolbar-btn" id="toolbar-people" title="People">
+          <span class="aol-toolbar-btn-icon">&#128100;</span>
+          People
+        </button>
+        <div class="aol-toolbar-separator"></div>
+        <button class="aol-toolbar-btn" id="toolbar-favorites">
+          <span class="aol-toolbar-btn-icon">&#10084;</span>
+          Favorites
+        </button>
+        <button class="aol-toolbar-btn" id="toolbar-internet">
+          <span class="aol-toolbar-btn-icon">&#127760;</span>
+          Internet
+        </button>
+      </div>
+
+      <!-- Keyword Bar -->
+      <div class="aol-keyword-bar">
+        <label for="keyword-input">Keyword:</label>
+        <input
+          type="text"
+          id="keyword-input"
+          class="win98-input"
+          placeholder="Type keyword here..."
+        />
+        <button class="win98-button aol-keyword-go">Go</button>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- ROOM BROWSER                                                   -->
+      <!-- ============================================================== -->
+      <div id="room-browser" class="aol-room-browser active">
+        <div class="aol-room-browser-inner">
+          <div class="aol-room-browser-header">&#128101; People Connection</div>
+          <div class="aol-room-browser-content">
+            <div class="aol-room-list-panel">
+              <h3>Chat Rooms</h3>
+              <div id="room-list" class="win98-listbox aol-room-list">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+            <div class="aol-room-browser-actions">
+              <button id="btn-join-room" class="win98-button">Go Chat</button>
+              <button id="btn-create-room" class="win98-button">
+                Create Room
+              </button>
+              <button id="btn-private-room" class="win98-button">
+                Private Room
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================== -->
+      <!-- CHAT ROOM                                                      -->
+      <!-- ============================================================== -->
+      <div id="chatroom" class="aol-chatroom">
+        <div class="aol-chatroom-header">
+          <span class="aol-chatroom-header-title" id="chatroom-title"
+            >Town Square</span
+          >
+          <span id="chatroom-user-count"></span>
+        </div>
+        <div class="aol-chatroom-body">
+          <!-- Chat messages area -->
+          <div class="aol-chat-messages-panel">
+            <div id="chat-messages" class="win98-field aol-chat-messages"></div>
+            <div class="aol-chat-input-area">
+              <div class="aol-chat-input-wrapper">
+                <div class="aol-chat-format-bar">
+                  <label>Color:</label>
+                  <input
+                    type="color"
+                    id="chat-color"
+                    class="aol-color-picker"
+                    value="#000000"
+                  />
+                  <label>Size:</label>
+                  <select
+                    id="chat-font-size"
+                    class="win98-select aol-font-size-select"
+                  >
+                    <option value="10">10</option>
+                    <option value="12" selected>12</option>
+                    <option value="14">14</option>
+                    <option value="16">16</option>
+                    <option value="18">18</option>
+                  </select>
+                </div>
+                <textarea
+                  id="chat-input"
+                  class="win98-input aol-chat-input"
+                  placeholder="Type your message here..."
+                ></textarea>
+              </div>
+              <div class="aol-chat-send-area">
+                <button id="btn-send" class="win98-button aol-send-btn">
+                  Send
+                </button>
+                <button
+                  id="btn-leave-room"
+                  class="win98-button"
+                  style="font-size: 10px; min-height: 20px"
+                >
+                  Leave
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- People Here panel -->
+          <div class="aol-people-panel">
+            <div class="aol-people-header">
+              People Here: <span id="people-count">0</span>
+            </div>
+            <div id="people-list" class="win98-listbox aol-people-list"></div>
+            <div class="aol-people-buttons">
+              <button class="win98-button" id="btn-get-info">Get Info</button>
+              <button class="win98-button" id="btn-send-im">Send IM</button>
+              <button class="win98-button" id="btn-ignore">Ignore</button>
+              <button class="win98-button" id="btn-warn">Warn</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Taskbar -->
+      <div class="aol-taskbar">
+        <div class="aol-taskbar-left">
+          <button
+            class="win98-button"
+            style="
+              font-weight: bold;
+              font-size: 10px;
+              padding: 1px 8px;
+              min-height: 20px;
+            "
+          >
+            &#9654; Start
+          </button>
+        </div>
+        <div class="aol-taskbar-right">
+          <span id="taskbar-clock"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- CREATE ROOM DIALOG                                                 -->
+    <!-- ================================================================== -->
+    <div id="create-room-modal" class="win98-modal-overlay hidden">
+      <div class="win98-window aol-create-room-dialog">
+        <div class="win98-titlebar">
+          <span class="win98-titlebar-text">Create a Chat Room</span>
+          <div class="win98-titlebar-buttons">
+            <button class="win98-titlebar-btn" id="create-room-close">X</button>
+          </div>
+        </div>
+        <div class="dialog-body">
+          <div class="dialog-field">
+            <label for="new-room-name">Room Name:</label>
+            <input
+              type="text"
+              id="new-room-name"
+              class="win98-input"
+              maxlength="50"
+            />
+          </div>
+          <div class="dialog-field">
+            <label for="new-room-topic">Topic (optional):</label>
+            <input
+              type="text"
+              id="new-room-topic"
+              class="win98-input"
+              maxlength="200"
+            />
+          </div>
+          <div class="dialog-field">
+            <label>
+              <input type="checkbox" id="new-room-private" /> Make this a
+              private room
+            </label>
+          </div>
+          <div id="create-room-error" class="aol-signon-error"></div>
+        </div>
+        <div class="dialog-buttons">
+          <button class="win98-button win98-button-default" id="create-room-ok">
+            Create
+          </button>
+          <button class="win98-button" id="create-room-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- PRIVATE ROOM DIALOG                                                -->
+    <!-- ================================================================== -->
+    <div id="private-room-modal" class="win98-modal-overlay hidden">
+      <div class="win98-window aol-private-room-dialog">
+        <div class="win98-titlebar">
+          <span class="win98-titlebar-text">Enter Private Room</span>
+          <div class="win98-titlebar-buttons">
+            <button class="win98-titlebar-btn" id="private-room-close">
+              X
+            </button>
+          </div>
+        </div>
+        <div class="dialog-body">
+          <div class="dialog-field">
+            <label for="private-room-name">Room Name:</label>
+            <input
+              type="text"
+              id="private-room-name"
+              class="win98-input"
+              maxlength="50"
+            />
+          </div>
+          <div id="private-room-error" class="aol-signon-error"></div>
+        </div>
+        <div class="dialog-buttons">
+          <button
+            class="win98-button win98-button-default"
+            id="private-room-ok"
+          >
+            Go
+          </button>
+          <button class="win98-button" id="private-room-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- PROFILE MODAL                                                      -->
+    <!-- ================================================================== -->
+    <div id="profile-modal" class="win98-modal-overlay hidden">
+      <div class="win98-window aol-profile-window">
+        <div class="win98-titlebar">
+          <span class="win98-titlebar-text" id="profile-title"
+            >Member Profile</span
+          >
+          <div class="win98-titlebar-buttons">
+            <button class="win98-titlebar-btn" id="profile-close">X</button>
+          </div>
+        </div>
+        <div class="aol-profile-body" id="profile-body">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="aol-profile-buttons">
+          <button class="win98-button" id="profile-ok">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- MY PROFILE (EDITABLE) MODAL                                        -->
+    <!-- ================================================================== -->
+    <div id="my-profile-modal" class="win98-modal-overlay hidden">
+      <div class="win98-window aol-profile-window">
+        <div class="win98-titlebar">
+          <span class="win98-titlebar-text">Edit My Profile</span>
+          <div class="win98-titlebar-buttons">
+            <button class="win98-titlebar-btn" id="my-profile-close">X</button>
+          </div>
+        </div>
+        <div class="aol-profile-body">
+          <div class="aol-profile-field">
+            <span class="aol-profile-label">Screen Name:</span>
+            <span class="aol-profile-value" id="my-profile-name"></span>
+          </div>
+          <div class="aol-profile-field">
+            <span class="aol-profile-label">Location:</span>
+            <span class="aol-profile-value"
+              ><input
+                type="text"
+                id="my-profile-location"
+                class="win98-input"
+                maxlength="100"
+            /></span>
+          </div>
+          <div class="aol-profile-field">
+            <span class="aol-profile-label">Hobbies:</span>
+            <span class="aol-profile-value"
+              ><input
+                type="text"
+                id="my-profile-hobbies"
+                class="win98-input"
+                maxlength="200"
+            /></span>
+          </div>
+          <div class="aol-profile-field">
+            <span class="aol-profile-label">Occupation:</span>
+            <span class="aol-profile-value"
+              ><input
+                type="text"
+                id="my-profile-occupation"
+                class="win98-input"
+                maxlength="100"
+            /></span>
+          </div>
+          <div class="aol-profile-field">
+            <span class="aol-profile-label">Quote:</span>
+            <span class="aol-profile-value"
+              ><input
+                type="text"
+                id="my-profile-quote"
+                class="win98-input"
+                maxlength="200"
+            /></span>
+          </div>
+        </div>
+        <div class="aol-profile-buttons">
+          <button
+            class="win98-button win98-button-default"
+            id="my-profile-save"
+          >
+            Save
+          </button>
+          <button class="win98-button" id="my-profile-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- CONTEXT MENU (hidden, positioned dynamically)                      -->
+    <!-- ================================================================== -->
+    <div id="context-menu" class="win98-context-menu hidden">
+      <div class="win98-context-item" data-action="get-info">Get Info</div>
+      <div class="win98-context-item" data-action="send-im">
+        Send Instant Message
+      </div>
+      <div class="win98-menu-separator"></div>
+      <div class="win98-context-item" data-action="ignore">Ignore</div>
+      <div class="win98-context-item" data-action="warn">Warn</div>
+    </div>
+
+    <!-- IM Windows are appended dynamically here -->
+    <div id="im-container"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/sounds.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/im.js"></script>
+    <script src="/js/chat.js"></script>
+  </body>
+</html>
