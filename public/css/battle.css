@@ -1,0 +1,80 @@
+/* battle/battle.css - FF6-themed battle message styling for chatter98 */
+
+/* Battle narration (OnlineHost messages during battle) */
+.chat-message.battle-narration {
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 2px 8px;
+}
+
+/* Damage messages */
+.battle-damage {
+  color: #cc3333;
+  font-weight: bold;
+}
+
+/* Healing messages */
+.battle-heal {
+  color: #33cc33;
+  font-weight: bold;
+}
+
+/* Status effect messages */
+.battle-status {
+  color: #cccc33;
+  font-style: italic;
+}
+
+/* Death messages */
+.battle-death {
+  color: #999999;
+  font-weight: bold;
+  text-decoration: line-through;
+}
+
+/* Level up / victory */
+.battle-victory {
+  color: #ffcc00;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+/* Battle start/end announcements */
+.battle-announce {
+  color: #6699ff;
+  font-weight: bold;
+  font-size: 14px;
+  text-align: center;
+  padding: 4px 0;
+  border-top: 1px solid #336;
+  border-bottom: 1px solid #336;
+}
+
+/* Battle status display */
+.battle-status-line {
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  color: #cccccc;
+  background: #1a1a2e;
+  padding: 2px 6px;
+  margin: 1px 0;
+}
+
+/* Command help */
+.battle-help {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  color: #aaaacc;
+}
+
+/* HP bar colors */
+.hp-full {
+  color: #33cc33;
+}
+.hp-mid {
+  color: #cccc33;
+}
+.hp-low {
+  color: #cc3333;
+}

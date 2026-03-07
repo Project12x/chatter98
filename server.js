@@ -3,6 +3,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const crypto = require('crypto');
 const path = require('path');
+const { handleBattleCommand } = require('./battle/battleCommands');
 
 const app = express();
 const server = http.createServer(app);
@@ -289,6 +290,17 @@ io.on('connection', (socket) => {
     resetIdleTimer();
     const text = sanitize((data.text || '').trim().slice(0, 1000));
     if (!text) return;
+
+    // Check for battle commands (//battle and / prefixed during battle)
+    if (text.startsWith('//battle') || text.startsWith('/')) {
+      const result = handleBattleCommand(text, user, user.room, users);
+      if (result.handled) {
+        for (const msg of result.messages) {
+          onlineHost(user.room, msg);
+        }
+        return;
+      }
+    }
 
     // Check for //roll command
     if (text.startsWith('//roll')) {
